@@ -34,7 +34,6 @@
     "android": {
       "package": "com.mealora.mobile",
       "versionCode": 20,
-      "usesCleartextTraffic": true,
       "softwareKeyboardLayoutMode": "resize",
       "intentFilters": [
         {
@@ -66,7 +65,17 @@
         {
           "iosUrlScheme": "com.googleusercontent.apps.711504776908-f8cgj15735t57g5b1hlvvtqqr00qn145"
         }
-      ]
+      ],
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#183C2F",
+          "image": "./assets/android-icon-foreground.png",
+          "imageWidth": 180,
+          "resizeMode": "contain"
+        }
+      ],
+      "expo-web-browser"
     ],
     "scheme": "com.mealora.mobile",
     "web": {

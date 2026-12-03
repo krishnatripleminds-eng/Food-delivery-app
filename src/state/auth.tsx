@@ -1,15 +1,28 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { getApps, initializeApp } from 'firebase/app';
-import { getAuth, GoogleAuthProvider, onAuthStateChanged, PhoneAuthProvider, signInWithCredential, signInWithEmailAndPassword, signOut, updatePhoneNumber, type ApplicationVerifier, type User } from 'firebase/auth';
+import { getAuth, GoogleAuthProvider, initializeAuth, onAuthStateChanged, PhoneAuthProvider, signInWithCredential, signInWithEmailAndPassword, signOut, updatePhoneNumber, type ApplicationVerifier, type Auth, type User } from 'firebase/auth';
+// Metro resolves @firebase/auth through its React Native entry, which exports
+// this helper. The package's generic TypeScript entry omits the RN-only symbol.
+// @ts-expect-error React Native conditional export is available at runtime.
+import { getReactNativePersistence } from '@firebase/auth';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { authenticatedJson } from '../services/restaurant-api';
 
 const config = { apiKey: process.env.EXPO_PUBLIC_FIREBASE_API_KEY, authDomain: process.env.EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN, projectId: process.env.EXPO_PUBLIC_FIREBASE_PROJECT_ID, appId: process.env.EXPO_PUBLIC_FIREBASE_APP_ID };
 const configured = Object.values(config).every(Boolean);
 const app = configured ? (getApps()[0] ?? initializeApp(config)) : null;
-// Firebase's React Native persistence helper is not exported by the Firebase
-// versions used by this app. getAuth is safe on native and avoids a startup
-// crash before the root layout can render.
-const auth = app ? getAuth(app) : null;
+const createPersistentAuth = (): Auth | null => {
+  if (!app) return null;
+  try {
+    return initializeAuth(app, { persistence: getReactNativePersistence(AsyncStorage) });
+  } catch (error) {
+    // Fast Refresh can evaluate this module after Auth has already initialized.
+    // Reuse that instance without replacing its configured persistence.
+    if ((error as { code?: string }).code === 'auth/already-initialized') return getAuth(app);
+    throw error;
+  }
+};
+const auth = createPersistentAuth();
 type BackendSyncStatus = 'idle' | 'syncing' | 'synced' | 'failed';
 type AuthContextValue = { user: User | null; loading: boolean; configured: boolean; backendSyncStatus: BackendSyncStatus; backendSyncError: string; syncBackendAccount: () => Promise<void>; login: (email: string, password: string) => Promise<void>; loginWithGoogle: (idToken: string, accessToken?: string) => Promise<void>; requestPhoneVerification: (phoneNumber: string, verifier: ApplicationVerifier) => Promise<string>; confirmPhoneVerification: (verificationId: string, code: string) => Promise<void>; logout: () => Promise<void>; token: () => Promise<string | null> };
 const AuthContext = createContext<AuthContextValue | null>(null);
