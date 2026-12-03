@@ -63,7 +63,7 @@ export default function NotificationsScreen() {
           <View style={styles.bell}><MaterialCommunityIcons name="bell-outline" size={25} color="#123D32" /></View>
         </View>
         {loading ? (
-          <ActivityIndicator color="#E85D3F" style={styles.loader} />
+          <ActivityIndicator color="#B74732" style={styles.loader} />
         ) : notifications.length === 0 ? (
           <View style={styles.empty}>
             <View style={styles.emptyIcon}><MaterialCommunityIcons name="bell-check-outline" size={28} color="#123D32" /></View>

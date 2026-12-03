@@ -25,7 +25,7 @@ function AuthGate() {
   }, [auth.loading, auth.user, onLogin, router]);
 
   if (auth.loading || (!auth.user && !onLogin) || (auth.user && onLogin)) {
-    return <View style={styles.loading}><ActivityIndicator color="#F2634B" size="large" /></View>;
+    return <View style={styles.loading}><ActivityIndicator color="#B74732" size="large" /></View>;
   }
 
   return <><AppUpdatePrompt safeToRestart={safeToRestart} safetyReady={cart.isHydrated} /><Stack screenOptions={{ headerShown: false }} /></>;
@@ -36,5 +36,5 @@ export default function RootLayout() {
 }
 
 const styles = StyleSheet.create({
-  loading: { alignItems: 'center', backgroundColor: '#F7F4EC', flex: 1, justifyContent: 'center' },
+  loading: { alignItems: 'center', backgroundColor: '#F7F4EE', flex: 1, justifyContent: 'center' },
 });

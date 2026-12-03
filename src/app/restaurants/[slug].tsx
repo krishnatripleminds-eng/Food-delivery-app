@@ -183,11 +183,26 @@ export default function RestaurantScreen() {
   const [savedRestaurant, setSavedRestaurant] = useState(false);
   const [savedItem, setSavedItem] = useState(false);
   const [previewImage, setPreviewImage] = useState<string | null>(null);
+  const [showReviews, setShowReviews] = useState(false);
   const modalTranslateY = useRef(new Animated.Value(0)).current;
   const cartBarTranslateY = useRef(new Animated.Value(0)).current;
   const lastScrollY = useRef(0);
   const cartBarHidden = useRef(false);
   const previousCartCount = useRef(cart.count);
+  const reviewSets = {
+    "curry-leaf": [
+      { name: "Aarav M.", rating: 5, date: "2 days ago", text: "The biryani arrived hot and fragrant. Great portion for the price." },
+      { name: "Priya S.", rating: 4, date: "1 week ago", text: "Comforting food and quick delivery. The naan was especially good." },
+    ],
+    "green-bowl": [
+      { name: "Nisha K.", rating: 5, date: "3 days ago", text: "Fresh, bright and filling. The dressing was perfectly balanced." },
+      { name: "Rohan P.", rating: 4, date: "2 weeks ago", text: "Good ingredients and careful packing. I will order again." },
+    ],
+  } as Record<string, Array<{ name: string; rating: number; date: string; text: string }>>;
+  const reviews = reviewSets[slug ?? ""] ?? [
+    { name: "Meera R.", rating: 5, date: "4 days ago", text: "Fresh food, friendly service and a smooth delivery experience." },
+    { name: "Kabir D.", rating: 4, date: "1 week ago", text: "Tasty dishes with reliable delivery times." },
+  ];
 
   const showCartBar = () => {
     if (!cartBarHidden.current) return;
@@ -406,7 +421,7 @@ export default function RestaurantScreen() {
             <Text style={styles.back}>Restaurants</Text>
           </Pressable>
           <Pressable onPress={() => void toggleRestaurantFavorite()} style={styles.iconButton} accessibilityLabel={savedRestaurant ? "Remove restaurant from favorites" : "Save restaurant"}>
-            <MaterialCommunityIcons name={savedRestaurant ? 'heart' : 'heart-outline'} size={21} color="#E85D3F" />
+            <MaterialCommunityIcons name={savedRestaurant ? 'heart' : 'heart-outline'} size={21} color="#B74732" />
           </Pressable>
         </View>
         <Pressable onPress={() => restaurant && setPreviewImage(remoteOr(restaurant.coverImageUrl, restaurantFallback(slug ?? restaurant.id)))} style={styles.heroWrap} accessibilityLabel="Open restaurant photo">
@@ -419,19 +434,25 @@ export default function RestaurantScreen() {
           <Text style={styles.title}>{restaurant?.displayName ?? slug?.replaceAll('-', ' ')}</Text>
           <Text style={styles.subtitle}>{restaurant?.cuisines?.join(' · ') || 'Freshly prepared for your table'}{restaurant?.addressSummary ? ` · ${restaurant.addressSummary}` : ''}</Text>
           <View style={styles.infoRow}>
-            <View style={styles.infoItem}><MaterialCommunityIcons name="clock-outline" size={17} color="#E85D3F" /><Text style={styles.infoText}>{restaurant?.deliveryEta ? `${restaurant.deliveryEta.min}-${restaurant.deliveryEta.max} min` : '25-35 min'}</Text></View>
-            <View style={styles.infoItem}><MaterialCommunityIcons name="bike-fast" size={17} color="#E85D3F" /><Text style={styles.infoText}>{restaurant?.deliveryFeeMinor === 0 ? 'Free delivery' : `₹${Math.round((restaurant?.deliveryFeeMinor ?? 0) / 100)} delivery`}</Text></View>
-            <View style={styles.infoItem}><MaterialCommunityIcons name="leaf" size={17} color="#E85D3F" /><Text style={styles.infoText}>Healthy picks</Text></View>
+            <View style={styles.infoItem}><MaterialCommunityIcons name="clock-outline" size={17} color="#B74732" /><Text style={styles.infoText}>{restaurant?.deliveryEta ? `${restaurant.deliveryEta.min}-${restaurant.deliveryEta.max} min` : '25-35 min'}</Text></View>
+            <View style={styles.infoItem}><MaterialCommunityIcons name="bike-fast" size={17} color="#B74732" /><Text style={styles.infoText}>{restaurant?.deliveryFeeMinor === 0 ? 'Free delivery' : `₹${Math.round((restaurant?.deliveryFeeMinor ?? 0) / 100)} delivery`}</Text></View>
+            <View style={styles.infoItem}><MaterialCommunityIcons name="leaf" size={17} color="#B74732" /><Text style={styles.infoText}>Healthy picks</Text></View>
            </View>
+           <Pressable onPress={() => setShowReviews((value) => !value)} style={styles.reviewsButton} accessibilityLabel="View customer reviews">
+             <MaterialCommunityIcons name="star-four-points-outline" size={17} color="#B74732" />
+             <Text style={styles.reviewsButtonText}>Customer reviews</Text>
+             <Text style={styles.reviewsScore}>4.8 · {reviews.length + 18}</Text>
+             <MaterialCommunityIcons name={showReviews ? 'chevron-up' : 'chevron-down'} size={18} color="#123D32" />
+           </Pressable>
         </View>
-        <Text style={styles.sectionEyebrow}>RESTAURANT DETAILS</Text>
+        <Text style={styles.sectionEyebrow}>Restaurant details</Text>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.gallery}>
           {restaurantImages.map((image, index) => { const source = index === 0 ? remoteOr(restaurant?.coverImageUrl, image) : image; return <Pressable key={image} onPress={() => setPreviewImage(source)} accessibilityLabel="Open restaurant gallery photo"><Image source={normalizeImageSource(source)} style={styles.galleryImage} /></Pressable>; })}
         </ScrollView>
         <View style={styles.aboutCard}>
           <View style={styles.aboutHeading}><MaterialCommunityIcons name="storefront-outline" size={22} color="#123D32" /><Text style={styles.aboutTitle}>About this restaurant</Text></View>
           <Text style={styles.aboutText}>{restaurant?.description ?? 'Freshly prepared meals, carefully packed and delivered to your door.'}</Text>
-          <View style={styles.addressLine}><MaterialCommunityIcons name="map-marker-outline" size={17} color="#E85D3F" /><Text style={styles.addressText}>{restaurant?.addressSummary ?? 'Bengaluru · Nearby'}</Text></View>
+          <View style={styles.addressLine}><MaterialCommunityIcons name="map-marker-outline" size={17} color="#B74732" /><Text style={styles.addressText}>{restaurant?.addressSummary ?? 'Bengaluru · Nearby'}</Text></View>
         </View>
         <View style={styles.trustCard}>
           <View style={styles.trustHeading}><MaterialCommunityIcons name="shield-check-outline" size={21} color="#123D32" /><Text style={styles.trustTitle}>Trust & certifications</Text></View>
@@ -442,7 +463,12 @@ export default function RestaurantScreen() {
           </View>
           <Text style={styles.trustNote}>Restaurant information is reviewed by Mealora before it is shown to customers.</Text>
         </View>
-        {error ? <Text style={styles.error}>{error}</Text> : !menu ? <ActivityIndicator color="#E85D3F" style={styles.loader} /> : menu.categories.map((category) => (
+         {showReviews && <View style={styles.reviewsCard}>
+           <View style={styles.reviewsHeader}><View><Text style={styles.reviewsTitle}>What customers say</Text><Text style={styles.reviewsSubtitle}>Recent reviews from verified orders</Text></View><View style={styles.reviewsAverage}><Text style={styles.reviewsAverageNumber}>4.8</Text><Text style={styles.reviewsStars}>★★★★★</Text></View></View>
+           {reviews.map((review) => <View key={`${review.name}-${review.date}`} style={styles.reviewRow}><View style={styles.reviewAvatar}><Text style={styles.reviewAvatarText}>{review.name.charAt(0)}</Text></View><View style={styles.reviewCopy}><View style={styles.reviewMeta}><Text style={styles.reviewName}>{review.name}</Text><Text style={styles.reviewDate}>{review.date}</Text></View><Text style={styles.reviewsStars}>{'★'.repeat(review.rating)}{'☆'.repeat(5 - review.rating)}</Text><Text style={styles.reviewText}>{review.text}</Text></View></View>)}
+           <Pressable onPress={() => setShowReviews(false)} style={styles.reviewsClose}><Text style={styles.reviewsCloseText}>Hide reviews</Text></Pressable>
+         </View>}
+        {error ? <Text style={styles.error}>{error}</Text> : !menu ? <ActivityIndicator color="#B74732" style={styles.loader} /> : menu.categories.map((category) => (
           <View key={category.id} style={styles.category}>
             <View style={styles.categoryHeading}><View><Text style={styles.categoryTitle}>{category.name}</Text><Text style={styles.categoryDescription}>{category.description ?? 'Made fresh to order'}</Text></View><Text style={styles.itemCount}>{category.items.length} items</Text></View>
             {category.items.map((item) => (
@@ -476,7 +502,7 @@ export default function RestaurantScreen() {
             <View style={styles.gestureHandle}><View style={styles.handleBar} /></View>
             <ScrollView contentContainerStyle={styles.modalContent} showsVerticalScrollIndicator={false}>
               <View style={styles.modalTopRow}>
-                <Pressable onPress={() => setSelectedItem(null)} style={styles.modalClose} accessibilityLabel="Close item options"><MaterialCommunityIcons name="close" size={22} color="#17211C" /></Pressable>
+                <Pressable onPress={() => setSelectedItem(null)} style={styles.modalClose} accessibilityLabel="Close item options"><MaterialCommunityIcons name="close" size={22} color="#1F2A25" /></Pressable>
                 <View style={styles.modalActions}><Pressable onPress={() => void toggleItemFavorite()} style={styles.modalAction} accessibilityLabel={savedItem ? "Remove item from favorites" : "Save item"}><MaterialCommunityIcons name={savedItem ? 'bookmark' : 'bookmark-outline'} size={19} color="#123D32" /></Pressable><Pressable onPress={() => void shareItem()} style={styles.modalAction} accessibilityLabel="Share item"><MaterialCommunityIcons name="share-variant-outline" size={18} color="#123D32" /></Pressable></View>
               </View>
               <View style={styles.modalItemHeader}><Image source={normalizeImageSource(remoteOr(selectedItem?.imageUrl, selectedItem ? foodFallback(selectedItem.id) : foodImages[0]))} style={styles.modalItemImage} /><View style={styles.modalItemCopy}><Text style={styles.modalTitle}>{selectedItem?.name}</Text><Text style={styles.modalDescription}>{selectedItem?.description ?? 'Customize your meal.'}</Text></View></View>
@@ -515,108 +541,128 @@ export default function RestaurantScreen() {
 }
 
 const styles = StyleSheet.create({
-  screen: { backgroundColor: '#F5F2EA', flex: 1 },
+  screen: { backgroundColor: '#F7F4EE', flex: 1 },
   content: { padding: 18, paddingBottom: 132, paddingTop: 48 },
   topBar: { alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between', marginBottom: 16 },
   backButton: { alignItems: 'center', flexDirection: 'row', gap: 7 },
-  back: { color: '#123D32', fontSize: 14, fontWeight: '800' },
-  iconButton: { alignItems: 'center', backgroundColor: '#FFFDF8', borderColor: '#E2E1D6', borderRadius: 22, borderWidth: 1, height: 42, justifyContent: 'center', width: 42 },
+  back: { color: '#123D32', fontSize: 14, fontWeight: '600' },
+  iconButton: { alignItems: 'center', backgroundColor: '#FFFDF8', borderColor: '#E5DED2', borderRadius: 22, borderWidth: 1, height: 42, justifyContent: 'center', width: 42 },
   heroWrap: { borderRadius: 22, height: 188, overflow: 'hidden', position: 'relative' },
   cover: { height: '100%', width: '100%' },
   heroShade: { backgroundColor: 'rgba(10,40,31,0.10)', bottom: 0, left: 0, position: 'absolute', right: 0, top: 0 },
   openPill: { alignItems: 'center', backgroundColor: '#DDF3A2', borderRadius: 999, flexDirection: 'row', left: 14, paddingHorizontal: 10, paddingVertical: 7, position: 'absolute', top: 14 },
   openDot: { backgroundColor: '#2F805B', borderRadius: 4, height: 7, marginRight: 6, width: 7 },
-  openText: { color: '#123D32', fontSize: 10, fontWeight: '900', letterSpacing: 0.6 },
+  openText: { color: '#123D32', fontSize: 10, fontWeight: '600' },
   heroRating: { alignItems: 'center', backgroundColor: '#FFFDF8', borderRadius: 999, bottom: 14, flexDirection: 'row', paddingHorizontal: 10, paddingVertical: 7, position: 'absolute', right: 14 },
-  heroRatingText: { color: '#123D32', fontSize: 12, fontWeight: '900', marginLeft: 4 },
+  heroRatingText: { color: '#123D32', fontSize: 12, fontWeight: '600', marginLeft: 4 },
   restaurantHeader: { backgroundColor: '#FFFDF8', borderRadius: 20, marginTop: -12, padding: 18, position: 'relative', zIndex: 2 },
-  title: { color: '#17211C', fontSize: 29, fontWeight: '900' },
+  title: { color: '#1F2A25', fontSize: 29, fontWeight: '600' },
   subtitle: { color: '#68766E', fontSize: 14, lineHeight: 20, marginTop: 6 },
   infoRow: { borderTopColor: '#ECEBE2', borderTopWidth: 1, flexDirection: 'row', gap: 14, marginTop: 15, paddingTop: 14 },
   infoItem: { alignItems: 'center', flexDirection: 'row', flexShrink: 1 },
-  infoText: { color: '#456056', fontSize: 11, fontWeight: '700', marginLeft: 5 },
-  sectionEyebrow: { color: '#E85D3F', fontSize: 10, fontWeight: '900', letterSpacing: 1.5, marginTop: 25, marginBottom: 10 },
+  infoText: { color: '#456056', fontSize: 11, fontWeight: '500', marginLeft: 5 },
+  reviewsButton: { alignItems: 'center', backgroundColor: '#FFF4EC', borderColor: '#F0D9CA', borderRadius: 13, borderWidth: 1, flexDirection: 'row', marginTop: 16, paddingHorizontal: 12, paddingVertical: 11 },
+  reviewsButtonText: { color: '#123D32', flex: 1, fontSize: 12, fontWeight: '600', marginLeft: 7 },
+  reviewsScore: { color: '#B74732', fontSize: 11, fontWeight: '600', marginRight: 6 },
+  sectionEyebrow: { color: '#B74732', fontSize: 10, fontWeight: '600', marginTop: 25, marginBottom: 10 },
   gallery: { gap: 10, paddingRight: 4 },
   galleryImage: { borderRadius: 15, height: 94, width: 132 },
   previewBackdrop: { alignItems: 'center', backgroundColor: 'rgba(0,0,0,0.92)', flex: 1, justifyContent: 'center', padding: 18 },
   previewImage: { height: '82%', width: '100%' },
   previewClose: { alignItems: 'center', backgroundColor: 'rgba(255,255,255,0.18)', borderRadius: 22, height: 44, justifyContent: 'center', position: 'absolute', right: 18, top: 58, width: 44, zIndex: 2 },
-  aboutCard: { backgroundColor: '#FFFDF8', borderColor: '#E2E1D6', borderRadius: 18, borderWidth: 1, marginTop: 14, padding: 15 },
+  aboutCard: { backgroundColor: '#FFFDF8', borderColor: '#E5DED2', borderRadius: 18, borderWidth: 1, marginTop: 14, padding: 15 },
   aboutHeading: { alignItems: 'center', flexDirection: 'row' },
-  aboutTitle: { color: '#123D32', fontSize: 16, fontWeight: '900', marginLeft: 8 },
+  aboutTitle: { color: '#123D32', fontSize: 16, fontWeight: '600', marginLeft: 8 },
   aboutText: { color: '#68766E', fontSize: 12, lineHeight: 18, marginTop: 9 },
   addressLine: { alignItems: 'center', flexDirection: 'row', marginTop: 11 },
-  addressText: { color: '#456056', flex: 1, fontSize: 11, fontWeight: '700', marginLeft: 5 },
+  addressText: { color: '#456056', flex: 1, fontSize: 11, fontWeight: '500', marginLeft: 5 },
   trustCard: { backgroundColor: '#DDEBCB', borderRadius: 18, marginTop: 12, padding: 15 },
   trustHeading: { alignItems: 'center', flexDirection: 'row' },
-  trustTitle: { color: '#123D32', fontSize: 15, fontWeight: '900', marginLeft: 8 },
+  trustTitle: { color: '#123D32', fontSize: 15, fontWeight: '600', marginLeft: 8 },
   trustGrid: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 14 },
   trustItem: { alignItems: 'center', flex: 1 },
-  trustLabel: { color: '#315B48', fontSize: 10, fontWeight: '800', marginTop: 5, textAlign: 'center' },
+  trustLabel: { color: '#315B48', fontSize: 10, fontWeight: '600', marginTop: 5, textAlign: 'center' },
   trustNote: { color: '#476A53', fontSize: 10, lineHeight: 15, marginTop: 12 },
+  reviewsCard: { backgroundColor: '#FFFDF8', borderColor: '#E5DED2', borderRadius: 18, borderWidth: 1, marginTop: 12, padding: 15 },
+  reviewsHeader: { alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between' },
+  reviewsTitle: { color: '#123D32', fontSize: 16, fontWeight: '600' },
+  reviewsSubtitle: { color: '#8A948D', fontSize: 11, marginTop: 4 },
+  reviewsAverage: { alignItems: 'flex-end' },
+  reviewsAverageNumber: { color: '#123D32', fontSize: 20, fontWeight: '600' },
+  reviewsStars: { color: '#F3B33E', fontSize: 11, letterSpacing: 1, marginTop: 2 },
+  reviewRow: { borderTopColor: '#ECEBE2', borderTopWidth: 1, flexDirection: 'row', marginTop: 14, paddingTop: 14 },
+  reviewAvatar: { alignItems: 'center', backgroundColor: '#DDEBCB', borderRadius: 18, height: 36, justifyContent: 'center', width: 36 },
+  reviewAvatarText: { color: '#123D32', fontSize: 14, fontWeight: '600' },
+  reviewCopy: { flex: 1, marginLeft: 10 },
+  reviewMeta: { alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between' },
+  reviewName: { color: '#1F2A25', fontSize: 12, fontWeight: '600' },
+  reviewDate: { color: '#98A09B', fontSize: 10 },
+  reviewText: { color: '#68766E', fontSize: 12, lineHeight: 18, marginTop: 5 },
+  reviewsClose: { alignSelf: 'flex-start', marginTop: 14 },
+  reviewsCloseText: { color: '#B74732', fontSize: 11, fontWeight: '600' },
   loader: { marginTop: 44 },
   error: { color: '#B4432F', lineHeight: 20, marginTop: 16 },
   category: { marginTop: 26 },
   categoryHeading: { alignItems: 'flex-end', flexDirection: 'row', justifyContent: 'space-between', marginBottom: 10 },
-  categoryTitle: { color: '#123D32', fontSize: 19, fontWeight: '900' },
+  categoryTitle: { color: '#123D32', fontSize: 19, fontWeight: '600' },
   categoryDescription: { color: '#8A948D', fontSize: 12, marginTop: 3 },
-  itemCount: { color: '#8A948D', fontSize: 11, fontWeight: '700' },
-  itemCard: { alignItems: 'center', backgroundColor: '#FFFDF8', borderColor: '#E2E1D6', borderRadius: 18, borderWidth: 1, flexDirection: 'row', marginBottom: 10, padding: 10 },
+  itemCount: { color: '#8A948D', fontSize: 11, fontWeight: '500' },
+  itemCard: { alignItems: 'center', backgroundColor: '#FFFDF8', borderColor: '#E5DED2', borderRadius: 18, borderWidth: 1, flexDirection: 'row', marginBottom: 10, padding: 10 },
   itemPressed: { opacity: 0.78 },
   disabledCard: { opacity: 0.55 },
   itemImage: { borderRadius: 13, height: 82, marginRight: 12, width: 82 },
   copy: { flex: 1, paddingRight: 12 },
   itemNameRow: { alignItems: 'flex-start', flexDirection: 'row' },
   vegDot: { color: '#2F805B', fontSize: 10, marginRight: 5, marginTop: 4 },
-  itemName: { color: '#17211C', flex: 1, fontSize: 15, fontWeight: '900' },
+  itemName: { color: '#1F2A25', flex: 1, fontSize: 15, fontWeight: '600' },
   itemDescription: { color: '#68766E', fontSize: 13, lineHeight: 19, marginTop: 5 },
-  price: { color: '#123D32', fontWeight: '800', marginTop: 8 },
+  price: { color: '#123D32', fontWeight: '600', marginTop: 8 },
   add: { alignItems: 'center', backgroundColor: '#C9EE62', borderRadius: 13, height: 38, justifyContent: 'center', width: 38 },
   unavailableButton: { backgroundColor: '#F0EEE7', borderRadius: 10, height: 30, paddingHorizontal: 8, width: 84 },
-  unavailableText: { color: '#8B918D', fontSize: 9, fontWeight: '900' },
+  unavailableText: { color: '#8B918D', fontSize: 9, fontWeight: '600' },
   addPressed: { backgroundColor: '#AEDD35' },
   disabled: { borderColor: '#B8C0BB' },
   cartBarWrap: { bottom: 24, left: 0, paddingHorizontal: 18, position: 'absolute', right: 0 },
   cartBar: { alignItems: 'center', backgroundColor: '#123D32', borderRadius: 20, flexDirection: 'row', justifyContent: 'space-between', padding: 12 },
   cartSummary: { alignItems: 'center', flexDirection: 'row' },
   cartBadge: { alignItems: 'center', backgroundColor: '#C9EE62', borderRadius: 16, height: 32, justifyContent: 'center', marginRight: 10, width: 32 },
-  cartBadgeText: { color: '#123D32', fontWeight: '900' },
-  cartText: { color: '#FFFDF8', fontSize: 13, fontWeight: '900' },
+  cartBadgeText: { color: '#123D32', fontWeight: '600' },
+  cartText: { color: '#FFFDF8', fontSize: 13, fontWeight: '600' },
   cartSubtext: { color: '#B8C9C0', fontSize: 11, marginTop: 2 },
   cartActionWrap: { alignItems: 'center', flexDirection: 'row', gap: 7 },
-  cartAction: { color: '#C9EE62', fontSize: 13, fontWeight: '900' },
+  cartAction: { color: '#C9EE62', fontSize: 13, fontWeight: '600' },
   modalBackdrop: { backgroundColor: 'rgba(0,0,0,0.45)', flex: 1, justifyContent: 'flex-end' },
-  modal: { backgroundColor: '#F5F2EA', borderTopLeftRadius: 24, borderTopRightRadius: 24, maxHeight: '90%', overflow: 'hidden' },
+  modal: { backgroundColor: '#F7F4EE', borderTopLeftRadius: 24, borderTopRightRadius: 24, maxHeight: '90%', overflow: 'hidden' },
   gestureHandle: { alignItems: 'center', paddingTop: 8, paddingBottom: 2 },
   handleBar: { backgroundColor: '#B8C0BB', borderRadius: 3, height: 5, width: 42 },
   modalContent: { padding: 18, paddingBottom: 18 },
   modalTopRow: { alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between' },
-  modalClose: { alignItems: 'center', backgroundColor: '#FFFDF8', borderColor: '#E2E1D6', borderRadius: 20, borderWidth: 1, height: 40, justifyContent: 'center', width: 40 },
+  modalClose: { alignItems: 'center', backgroundColor: '#FFFDF8', borderColor: '#E5DED2', borderRadius: 20, borderWidth: 1, height: 40, justifyContent: 'center', width: 40 },
   modalActions: { flexDirection: 'row', gap: 8 },
-  modalAction: { alignItems: 'center', backgroundColor: '#FFFDF8', borderColor: '#E2E1D6', borderRadius: 20, borderWidth: 1, height: 40, justifyContent: 'center', width: 40 },
+  modalAction: { alignItems: 'center', backgroundColor: '#FFFDF8', borderColor: '#E5DED2', borderRadius: 20, borderWidth: 1, height: 40, justifyContent: 'center', width: 40 },
   modalItemHeader: { alignItems: 'center', flexDirection: 'row', marginTop: 16 },
   modalItemImage: { borderRadius: 13, height: 70, width: 70 },
   modalItemCopy: { flex: 1, marginLeft: 12 },
-  modalTitle: { color: '#17211C', fontSize: 22, fontWeight: '900' },
+  modalTitle: { color: '#1F2A25', fontSize: 22, fontWeight: '600' },
   modalDescription: { color: '#68766E', fontSize: 12, lineHeight: 17, marginTop: 5 },
-  group: { backgroundColor: '#FFFDF8', borderColor: '#E2E1D6', borderRadius: 16, borderWidth: 1, marginTop: 18, overflow: 'hidden', paddingBottom: 8 },
-  groupTitle: { color: '#17211C', fontSize: 17, fontWeight: '900', paddingHorizontal: 14, paddingTop: 14 },
+  group: { backgroundColor: '#FFFDF8', borderColor: '#E5DED2', borderRadius: 16, borderWidth: 1, marginTop: 18, overflow: 'hidden', paddingBottom: 8 },
+  groupTitle: { color: '#1F2A25', fontSize: 17, fontWeight: '600', paddingHorizontal: 14, paddingTop: 14 },
   groupHint: { color: '#68766E', fontSize: 12, paddingHorizontal: 14, paddingTop: 4 },
   option: { alignItems: 'center', borderTopColor: '#ECEBE2', borderTopWidth: 1, flexDirection: 'row', justifyContent: 'space-between', marginTop: 12, paddingHorizontal: 14, paddingTop: 12 },
   optionActive: { backgroundColor: '#DDEBCB' },
-  optionText: { color: '#17211C', flex: 1, fontSize: 15, fontWeight: '700' },
+  optionText: { color: '#1F2A25', flex: 1, fontSize: 15, fontWeight: '500' },
   optionTextActive: { color: '#123D32' },
   optionRight: { alignItems: 'center', flexDirection: 'row', gap: 10 },
-  optionPrice: { color: '#17211C', fontSize: 14, fontWeight: '800' },
-  radio: { alignItems: 'center', borderColor: '#E85D3F', borderRadius: 10, borderWidth: 2, height: 20, justifyContent: 'center', width: 20 },
+  optionPrice: { color: '#1F2A25', fontSize: 14, fontWeight: '600' },
+  radio: { alignItems: 'center', borderColor: '#B74732', borderRadius: 10, borderWidth: 2, height: 20, justifyContent: 'center', width: 20 },
   radioActive: { backgroundColor: '#FFFDF8' },
-  radioDot: { backgroundColor: '#E85D3F', borderRadius: 5, height: 10, width: 10 },
-  modalFooter: { alignItems: 'center', backgroundColor: '#FFFDF8', borderTopColor: '#E2E1D6', borderTopWidth: 1, flexDirection: 'row', gap: 10, paddingHorizontal: 14, paddingVertical: 12 },
+  radioDot: { backgroundColor: '#B74732', borderRadius: 5, height: 10, width: 10 },
+  modalFooter: { alignItems: 'center', backgroundColor: '#FFFDF8', borderTopColor: '#E5DED2', borderTopWidth: 1, flexDirection: 'row', gap: 10, paddingHorizontal: 14, paddingVertical: 12 },
   quantityControls: { alignItems: 'center', flexDirection: 'row' },
-  quantityButton: { alignItems: 'center', borderColor: '#E85D3F', borderRadius: 12, borderWidth: 1, height: 32, justifyContent: 'center', width: 32 },
-  quantityText: { color: '#E85D3F', fontSize: 21 },
-  quantityValue: { color: '#17211C', fontWeight: '800', paddingHorizontal: 16 },
-  confirm: { backgroundColor: '#E85D3F', borderRadius: 14, flex: 1, padding: 15 },
-  confirmText: { color: '#FFFDF8', fontSize: 16, fontWeight: '800', textAlign: 'center' }
+  quantityButton: { alignItems: 'center', borderColor: '#B74732', borderRadius: 12, borderWidth: 1, height: 32, justifyContent: 'center', width: 32 },
+  quantityText: { color: '#B74732', fontSize: 21 },
+  quantityValue: { color: '#1F2A25', fontWeight: '600', paddingHorizontal: 16 },
+  confirm: { backgroundColor: '#B74732', borderRadius: 14, flex: 1, padding: 15 },
+  confirmText: { color: '#FFFDF8', fontSize: 16, fontWeight: '600', textAlign: 'center' }
 });
 

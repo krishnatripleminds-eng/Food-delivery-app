@@ -18,7 +18,7 @@ export default function OrderSuccessScreen() {
       <StatusBar style="dark" />
       <ScrollView contentContainerStyle={styles.content}>
         <View style={styles.successIcon}><MaterialCommunityIcons name="check" size={42} color="#123D32" /></View>
-        <Text style={styles.eyebrow}>ORDER CONFIRMED</Text>
+        <Text style={styles.eyebrow}>Order confirmed</Text>
         <Text style={styles.title}>Your meal is{`\n`}on its way.</Text>
         <Text style={styles.subtitle}>{offline === '1' ? `Order ${orderNumber ?? ''} is saved on this device. Connect the server to sync it for live tracking.` : orderNumber ? `Order ${orderNumber} has been placed successfully.` : 'Your order has been placed successfully.'}</Text>
         <View style={styles.card}>
@@ -39,25 +39,25 @@ export default function OrderSuccessScreen() {
 }
 
 const styles = StyleSheet.create({
-  screen: { backgroundColor: '#F5F2EA', flex: 1 },
+  screen: { backgroundColor: '#F7F4EE', flex: 1 },
   content: { alignItems: 'center', padding: 22, paddingBottom: 48, paddingTop: 92 },
   successIcon: { alignItems: 'center', backgroundColor: '#C9EE62', borderRadius: 42, height: 84, justifyContent: 'center', width: 84 },
-  eyebrow: { color: '#E85D3F', fontSize: 11, fontWeight: '900', letterSpacing: 1.8, marginTop: 28 },
-  title: { color: '#14231D', fontSize: 35, fontWeight: '900', lineHeight: 40, marginTop: 9, textAlign: 'center' },
+  eyebrow: { color: '#B74732', fontSize: 11, fontWeight: '600', marginTop: 28 },
+  title: { color: '#14231D', fontSize: 35, fontWeight: '600', lineHeight: 40, marginTop: 9, textAlign: 'center' },
   subtitle: { color: '#68766E', fontSize: 14, lineHeight: 20, marginTop: 9, textAlign: 'center' },
-  card: { backgroundColor: '#FFFDF8', borderColor: '#E2E1D6', borderRadius: 20, borderWidth: 1, marginTop: 28, paddingHorizontal: 16, width: '100%' },
+  card: { backgroundColor: '#FFFDF8', borderColor: '#E5DED2', borderRadius: 20, borderWidth: 1, marginTop: 28, paddingHorizontal: 16, width: '100%' },
   cardRow: { alignItems: 'center', flexDirection: 'row', paddingVertical: 14 },
   rowIcon: { alignItems: 'center', backgroundColor: '#DDEBCB', borderRadius: 20, height: 40, justifyContent: 'center', width: 40 },
   rowCopy: { flex: 1, marginLeft: 12 },
   label: { color: '#68766E', fontSize: 11 },
-  value: { color: '#14231D', fontSize: 14, fontWeight: '900', marginTop: 3, textTransform: 'capitalize' },
+  value: { color: '#14231D', fontSize: 14, fontWeight: '600', marginTop: 3, textTransform: 'capitalize' },
   divider: { backgroundColor: '#EDE9E1', height: 1 },
   info: { alignItems: 'flex-start', backgroundColor: '#DDEBCB', borderRadius: 17, flexDirection: 'row', marginTop: 15, padding: 15, width: '100%' },
   infoCopy: { flex: 1, marginLeft: 10 },
-  infoTitle: { color: '#123D32', fontSize: 13, fontWeight: '900' },
+  infoTitle: { color: '#123D32', fontSize: 13, fontWeight: '600' },
   infoText: { color: '#476A53', fontSize: 11, lineHeight: 16, marginTop: 3 },
-  primary: { alignItems: 'center', backgroundColor: '#E85D3F', borderRadius: 14, flexDirection: 'row', gap: 8, justifyContent: 'center', marginTop: 24, minHeight: 52, width: '100%' },
-  primaryText: { color: '#FFFDF8', fontSize: 14, fontWeight: '900' },
+  primary: { alignItems: 'center', backgroundColor: '#B74732', borderRadius: 14, flexDirection: 'row', gap: 8, justifyContent: 'center', marginTop: 24, minHeight: 52, width: '100%' },
+  primaryText: { color: '#FFFDF8', fontSize: 14, fontWeight: '600' },
   secondary: { alignItems: 'center', borderColor: '#123D32', borderRadius: 14, borderWidth: 1.2, justifyContent: 'center', marginTop: 10, minHeight: 50, width: '100%' },
-  secondaryText: { color: '#123D32', fontSize: 14, fontWeight: '900' },
+  secondaryText: { color: '#123D32', fontSize: 14, fontWeight: '600' },
 });

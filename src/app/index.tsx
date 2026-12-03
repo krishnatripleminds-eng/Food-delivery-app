@@ -30,6 +30,7 @@ import * as Location from "expo-location";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { normalizeImageSource } from "../utils/image-source";
+import { colors, radii, shadows } from "../theme";
 import { loadNotifications, syncOrderNotifications } from "../services/notifications";
 
 const FAVORITES_KEY = "mealora.favorite.restaurants";
@@ -146,9 +147,9 @@ const quickCategories = [
   ["https://images.unsplash.com/photo-1551024506-0bccd828d307?auto=format&fit=crop&w=220&q=80", "Desserts"],
 ];
 const popularPicks = [
-  ["Bestseller", "Signature burger", "Juicy grilled patty with fresh greens", "₹249", "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=500&q=85"],
-  ["Popular", "Crispy bites", "Golden bites with a creamy dip", "₹189", "https://images.unsplash.com/photo-1562967914-608f82629710?auto=format&fit=crop&w=500&q=85"],
-  ["Save 15%", "Waffle fries", "Crispy outside, tender inside", "₹129", "https://images.unsplash.com/photo-1573080496219-bb080dd4f877?auto=format&fit=crop&w=500&q=85"],
+  ["Bestseller", "Signature burger", "Juicy grilled patty with fresh greens", "₹249", "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=500&q=85", "Burgers"],
+  ["Popular", "Crispy bites", "Golden bites with a creamy dip", "₹189", "https://images.unsplash.com/photo-1562967914-608f82629710?auto=format&fit=crop&w=500&q=85", "Chicken"],
+  ["Save 15%", "Waffle fries", "Crispy outside, tender inside", "₹129", "https://images.unsplash.com/photo-1573080496219-bb080dd4f877?auto=format&fit=crop&w=500&q=85", "Sides"],
 ] as const;
 const exploreTiles = [
   ["tag-outline", "Offers", "/offers"],
@@ -156,6 +157,23 @@ const exploreTiles = [
   ["leaf-circle-outline", "Healthy", "/search"],
   ["silverware-fork-knife", "Gourmet", "/search"],
 ] as const;
+
+const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
+const tapHaptic = () => {
+  try {
+    const haptics = require("expo-haptics") as { impactAsync?: (style: string) => Promise<void>; ImpactFeedbackStyle?: { Light?: string } };
+    if (haptics.impactAsync) void haptics.impactAsync(haptics.ImpactFeedbackStyle?.Light ?? "light");
+  } catch {
+    // expo-haptics is optional; tactile animation remains the fallback.
+  }
+};
+
+function TactilePressable({ children, onPress, style, scaleTo = 0.97, ...rest }: any) {
+  const scale = useRef(new Animated.Value(1)).current;
+  const pressIn = () => { tapHaptic(); Animated.spring(scale, { toValue: scaleTo, friction: 7, tension: 260, useNativeDriver: true }).start(); };
+  const pressOut = () => Animated.spring(scale, { toValue: 1, friction: 7, tension: 220, useNativeDriver: true }).start();
+  return <AnimatedPressable {...rest} onPress={onPress} onPressIn={pressIn} onPressOut={pressOut} style={[style, { transform: [{ scale }] }]}>{children}</AnimatedPressable>;
+}
 
 export default function HomeScreen() {
   const auth = useAuth();
@@ -177,7 +195,6 @@ export default function HomeScreen() {
   const [loading, setLoading] = useState(true);
   const [preview, setPreview] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [mode, setMode] = useState<"DELIVERY" | "DINING" | "OFFERS">("DELIVERY");
   const [freeOnly, setFreeOnly] = useState(false);
   const [openOnly, setOpenOnly] = useState(false);
   const [sortMode, setSortMode] = useState<"RELEVANCE" | "FASTEST" | "LOWEST_FEE">("RELEVANCE");
@@ -189,6 +206,8 @@ export default function HomeScreen() {
   const promoIndex = 0;
   const [unreadNotificationCount, setUnreadNotificationCount] = useState(0);
   const [profileName, setProfileName] = useState("");
+  const heroEntrance = useRef(new Animated.Value(0)).current;
+  useEffect(() => { Animated.timing(heroEntrance, { toValue: 1, duration: 420, useNativeDriver: true }).start(); }, [heroEntrance]);
   const refreshProfileName = useCallback(async () => {
     let active = true;
     if (!auth.user) { setProfileName(""); return; }
@@ -234,27 +253,37 @@ export default function HomeScreen() {
     }
     lastScrollY.current = y;
   };
+  const selectCraving = (label: string | null) => {
+    setSelectedCraving(label);
+    if (!label) return;
+    requestAnimationFrame(() => homeListRef.current?.scrollToOffset({ offset: Math.max(0, stickySearchTopRef.current + searchHeaderHeight - 24), animated: true }));
+  };
   const renderCravingRail = () => (
     <>
       <Text style={styles.railTitle}>What are you craving?</Text>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.categoryRail}>
         {quickCategories.map(([icon, label]) => (
-          <Pressable
+          <TactilePressable
             key={label}
             accessibilityRole="button"
             accessibilityState={{ selected: label === "All" ? !selectedCraving : selectedCraving === label }}
             style={[styles.categoryTile, (label === "All" ? !selectedCraving : selectedCraving === label) && styles.categoryTileActive]}
-            onPress={() => setSelectedCraving(label === "All" ? null : label)}
+            onPress={() => selectCraving(label === "All" ? null : label)}
           >
             <Image source={normalizeImageSource(icon)} style={styles.categoryImage} />
             <Text style={styles.categoryLabel}>{label}</Text>
-          </Pressable>
+          </TactilePressable>
         ))}
       </ScrollView>
     </>
   );
   const openNotifications = () => router.push("/notifications");
   const openCart = () => router.push("/cart");
+  const addPopularPick = (title: string, price: string, image: string) => {
+    const restaurant = restaurants[0];
+    if (!restaurant) { selectCraving("Burgers"); return; }
+    cart.add({ id: `home-${title.toLowerCase().replaceAll(" ", "-")}`, menuItemId: `home-${title.toLowerCase().replaceAll(" ", "-")}`, name: title, priceMinor: Number(price.replace(/[^0-9]/g, "")) * 100, restaurantSlug: restaurant.slug, restaurantId: restaurant.id, imageUrl: image });
+  };
   const chooseLocation = async () => {
     if (locationBusy) return;
     setLocationBusy(true);
@@ -332,7 +361,7 @@ export default function HomeScreen() {
         .toLowerCase()
         .includes(needle),
     );
-    const filteredByOffer = (freeOnly || mode === "OFFERS")
+      const filteredByOffer = freeOnly
       ? matches.filter((restaurant) => restaurant.deliveryFeeMinor === 0)
       : matches;
     const filteredByAvailability = openOnly
@@ -352,7 +381,7 @@ export default function HomeScreen() {
       : sortMode === "LOWEST_FEE"
         ? left.deliveryFeeMinor - right.deliveryFeeMinor
         : left.displayName.localeCompare(right.displayName));
-  }, [dietaryFilter, foods, freeOnly, maxDeliveryMinutes, mode, openOnly, query, restaurants, sortMode]);
+  }, [dietaryFilter, foods, freeOnly, maxDeliveryMinutes, openOnly, query, restaurants, sortMode]);
   const activeFilterCount = [freeOnly, openOnly, dietaryFilter !== "ALL", maxDeliveryMinutes !== "ANY", sortMode !== "RELEVANCE"].filter(Boolean).length;
   const clearFilters = () => {
     setFreeOnly(false);
@@ -394,10 +423,10 @@ export default function HomeScreen() {
   return (
     <View style={styles.screen}>
       <StatusBar style="dark" />
-      {!selectedCraving && searchPinned && (
+      {searchPinned && (
         <View pointerEvents="none" style={[styles.stickySafeAreaGuard, { height: pinnedSearchTop }]} />
       )}
-      {!selectedCraving && <Animated.View
+      <Animated.View
         onLayout={(event) => {
           const height = Math.ceil(event.nativeEvent.layout.height);
           setSearchHeaderHeight((current) => Math.abs(current - height) > 1 ? height : current);
@@ -415,41 +444,17 @@ export default function HomeScreen() {
           </Pressable>
         </View>
         {renderCravingRail()}
-      </Animated.View>}
+      </Animated.View>
       <AnimatedFlatList
         ref={homeListRef}
         style={styles.list}
         onScroll={handleScroll}
         scrollEventThrottle={16}
-        data={selectedCraving ? [] : filtered}
+        data={filtered}
         keyExtractor={(item) => item.id}
         numColumns={1}
         contentContainerStyle={styles.content}
         ListHeaderComponent={
-          selectedCraving ? (
-            <View style={styles.cravingResultsPage}>
-              <View style={styles.cravingResultsTopRow}>
-                <Pressable onPress={() => setSelectedCraving(null)} style={styles.cravingBackButton} accessibilityLabel="Back to home">
-                  <MaterialCommunityIcons name="arrow-left" size={20} color="#123D32" />
-                  <Text style={styles.cravingBackText}>Home</Text>
-                </Pressable>
-                <Text style={styles.cravingResultCount}>{cravingFoods.length} dishes</Text>
-              </View>
-              <Text style={styles.cravingResultsEyebrow}>Explore your craving</Text>
-              <Text style={styles.cravingResultsTitle}>{selectedCraving} near you</Text>
-              <Text style={styles.cravingResultsSubtitle}>Matching dishes from restaurants around you.</Text>
-              {cravingFoods.length > 0 ? cravingFoods.map(({ item, restaurant, category }) => (
-                <Pressable key={`${restaurant.id}-${item.id}`} onPress={() => router.push(`/restaurants/${restaurant.slug}`)} style={({ pressed }) => [styles.cravingProductCard, pressed && styles.cardPressed]}>
-                  <Image source={normalizeImageSource(item.imageUrl, normalizeImageSource(cravingImageFor(selectedCraving, item.id)))} style={styles.cravingProductImage} />
-                  <View style={styles.cravingProductBody}>
-                    <View style={styles.cravingProductTop}><View style={styles.cravingProductCopy}><Text style={styles.cravingProductName}>{item.name}</Text><Text style={styles.cravingProductRestaurant}>{restaurant.displayName}</Text></View><Text style={styles.cravingProductPrice}>{money(item.priceMinor)}</Text></View>
-                    <Text numberOfLines={2} style={styles.cravingProductDescription}>{item.description ?? "Freshly prepared and available to order."}</Text>
-                    <View style={styles.cravingProductMeta}><Text style={styles.cravingProductCategory}>{category}</Text><View style={styles.cravingProductDelivery}><MaterialCommunityIcons name="clock-outline" size={13} color="#2F805B" /><Text style={styles.cravingProductDeliveryText}>{restaurant.deliveryEta ? `${restaurant.deliveryEta.min}-${restaurant.deliveryEta.max} min` : "Delivery available"}</Text></View></View>
-                  </View>
-                </Pressable>
-              )) : <View style={styles.cravingResultsEmpty}><MaterialCommunityIcons name="food-off-outline" size={34} color="#E85D3F" /><Text style={styles.cravingEmptyTitle}>No {selectedCraving.toLowerCase()} dishes yet</Text><Text style={styles.cravingEmptyCopy}>Try another craving or search for a dish.</Text></View>}
-            </View>
-          ) : (
           <View style={styles.listHeaderFlow}>
             <View style={styles.topline}>
               <Pressable onPress={() => router.push("/menu")} accessibilityLabel="Open app menu" style={styles.menuButton}>
@@ -482,75 +487,63 @@ export default function HomeScreen() {
                 setStickySearchTop((current) => current === top ? current : top);
               }}
             />
-            <View style={styles.modeRow}>
-              <Pressable onPress={() => { setMode("DELIVERY"); setFreeOnly(false); }} style={mode === "DELIVERY" ? styles.modeActive : styles.mode}>
-                <MaterialCommunityIcons name="moped-outline" size={18} color={mode === "DELIVERY" ? "#FFFDF8" : "#68786F"} />
-                <Text style={mode === "DELIVERY" ? styles.modeActiveText : styles.modeText}>Delivery</Text>
-              </Pressable>
-              <Pressable onPress={() => setMode("DINING")} style={mode === "DINING" ? styles.modeActive : styles.mode}>
-                <MaterialCommunityIcons name="silverware-fork-knife" size={18} color={mode === "DINING" ? "#FFFDF8" : "#68786F"} />
-                <Text style={mode === "DINING" ? styles.modeActiveText : styles.modeText}>Dining</Text>
-              </Pressable>
-              <Pressable onPress={() => router.push("/offers")} style={mode === "OFFERS" ? styles.modeActive : styles.mode}>
-                <MaterialCommunityIcons name="tag-outline" size={18} color={mode === "OFFERS" ? "#FFFDF8" : "#68786F"} />
-                <Text style={mode === "OFFERS" ? styles.modeActiveText : styles.modeText}>Offers</Text>
-              </Pressable>
-            </View>
-            <Pressable onPress={openPromoRestaurant} accessibilityRole="button" accessibilityLabel="Open advertised restaurant" style={styles.promoHero}>
+            {selectedCraving && <View style={styles.cravingSection}>
+              <View style={styles.sectionRowCompact}><View><Text style={styles.sectionEyebrow}>Showing on home</Text><Text style={styles.cravingTitle}>{selectedCraving} near you</Text></View><Pressable onPress={() => selectCraving(null)}><Text style={styles.clearCraving}>Clear</Text></Pressable></View>
+              {cravingFoods.length > 0 ? <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.foodRail}>
+                {cravingFoods.map(({ item, restaurant, category }) => <Pressable key={`${restaurant.id}-${item.id}`} onPress={() => router.push(`/restaurants/${restaurant.slug}`)} style={({ pressed }) => [styles.foodHomeCard, pressed && styles.cardPressed]}>
+                  <View style={styles.foodHomeImageWrap}><Image source={normalizeImageSource(item.imageUrl, normalizeImageSource(cravingImageFor(selectedCraving, item.id)))} style={styles.foodHomeImage} /><View style={styles.foodHomeCategoryBadge}><Text numberOfLines={1} style={styles.foodHomeCategory}>{category}</Text></View></View>
+                  <View style={styles.foodHomeBody}><Text numberOfLines={1} style={styles.foodHomeName}>{item.name}</Text><Text numberOfLines={1} style={styles.foodHomeRestaurant}>{restaurant.displayName}</Text><View style={styles.foodHomeMeta}><Text style={styles.foodHomePrice}>{money(item.priceMinor)}</Text><View style={styles.foodHomeAction}><MaterialCommunityIcons name="arrow-right" size={15} color="#123D32" /></View></View></View>
+                </Pressable>)}
+              </ScrollView> : <View style={styles.inlineEmpty}><MaterialCommunityIcons name="food-off-outline" size={22} color="#68766E" /><Text style={styles.cravingEmpty}>No {selectedCraving.toLowerCase()} dishes are available right now</Text></View>}
+            </View>}
+            <AnimatedPressable onPress={openPromoRestaurant} accessibilityRole="button" accessibilityLabel="Open advertised restaurant" style={[styles.promoHero, { opacity: heroEntrance, transform: [{ translateY: heroEntrance.interpolate({ inputRange: [0, 1], outputRange: [12, 0] }) }] }]}>
+               <Image source={normalizeImageSource(mealoraFoodImages[promoIndex])} resizeMode="cover" style={styles.promoImage} />
+              <View style={styles.promoImageShade} />
+              <View style={styles.promoImageShadeStrong} />
               <View style={styles.promoCopy}>
+                <View style={styles.promoLive}><View style={styles.promoLiveDot} /><Text style={styles.promoLiveText}>Live nearby</Text></View>
                 <Text style={styles.promoEyebrow}>From kitchens near you</Text>
                 <Text style={styles.promoTitle}>Dinner,{`\n`}sorted</Text>
                 <Text style={styles.promoSubtitle}>Fresh dishes, clear delivery times, one easy order</Text>
-                <Pressable onPress={openPromoRestaurant} style={styles.promoButton}>
-                  <Text style={styles.promoButtonText}>Browse restaurants</Text>
-                  <MaterialCommunityIcons name="arrow-right" size={16} color="#123D32" />
-                </Pressable>
+                <View style={styles.promoFooter}>
+                  <Pressable onPress={openPromoRestaurant} style={styles.promoButton}>
+                    <Text style={styles.promoButtonText}>Browse restaurants</Text>
+                    <MaterialCommunityIcons name="arrow-right" size={16} color="#123D32" />
+                  </Pressable>
+                   <View style={styles.promoMetaPill}><MaterialCommunityIcons name="clock-outline" size={13} color="#FFFDF8" /><Text style={styles.promoMeta}>25–35 min</Text></View>
+                </View>
               </View>
-              <Image source={normalizeImageSource(mealoraFoodImages[promoIndex])} style={styles.promoImage} />
-              <View style={styles.promoImageShade} />
-            </Pressable>
-            {selectedCraving && <View style={styles.cravingSection}>
-              <View style={styles.sectionRowCompact}><Text style={styles.cravingTitle}>{selectedCraving} near you</Text><Pressable onPress={() => setSelectedCraving(null)}><Text style={styles.clearCraving}>Clear</Text></Pressable></View>
-              {cravingFoods.length > 0 ? <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.foodRail}>
-                {cravingFoods.map(({ item, restaurant, category }) => <Pressable key={`${restaurant.id}-${item.id}`} onPress={() => router.push(`/restaurants/${restaurant.slug}`)} style={styles.foodHomeCard}>
-                  <Image source={normalizeImageSource(item.imageUrl, normalizeImageSource(cravingImageFor(selectedCraving, item.id)))} style={styles.foodHomeImage} />
-                  <Text numberOfLines={1} style={styles.foodHomeName}>{item.name}</Text>
-                  <Text numberOfLines={1} style={styles.foodHomeRestaurant}>{restaurant.displayName}</Text>
-                  <View style={styles.foodHomeMeta}><Text style={styles.foodHomePrice}>{money(item.priceMinor)}</Text><Text style={styles.foodHomeCategory}>{category}</Text></View>
-                </Pressable>)}
-              </ScrollView> : <Text style={styles.cravingEmpty}>No {selectedCraving.toLowerCase()} dishes are available right now.</Text>}
-            </View>}
+            </AnimatedPressable>
             <View style={styles.sectionRow}>
               <Text style={styles.sectionTitle}>Popular right now</Text>
               <Pressable onPress={() => router.push({ pathname: "/search", params: { q: "popular" } })} style={styles.inlineAction}><Text style={styles.seeAll}>View all</Text><MaterialCommunityIcons name="chevron-right" size={17} color="#B74732" /></Pressable>
             </View>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.popularRail}>
-              {popularPicks.map(([badge, title, copy, price, image]) => (
-                <Pressable key={title} onPress={() => router.push({ pathname: "/search", params: { q: title } })} style={({ pressed }) => [styles.popularCard, pressed && styles.cardPressed]}>
-                  <View style={styles.popularImageWrap}><Image source={normalizeImageSource(image)} style={styles.popularImage} /><Text style={styles.popularBadge}>{badge}</Text><Pressable accessibilityRole="button" accessibilityLabel={`Add ${title}`} onPress={(event) => { event.stopPropagation(); router.push({ pathname: "/search", params: { q: title } }); }} style={styles.popularAdd}><Text style={styles.popularAddText}>+</Text></Pressable></View>
-                  <Text style={styles.popularTitle}>{title}</Text><Text style={styles.popularCopy}>{copy}</Text><Text style={styles.popularPrice}>{price}</Text>
-                </Pressable>
+              {popularPicks.map(([badge, title, copy, price, image, category]) => (
+                <TactilePressable key={title} onPress={() => selectCraving(category)} accessibilityRole="button" accessibilityLabel={`Show ${category} dishes on home`} style={styles.popularCard}>
+                  <View style={styles.popularImageWrap}><Image source={normalizeImageSource(image)} style={styles.popularImage} /><Text style={styles.popularBadge}>{badge}</Text></View>
+                  <View style={styles.popularBody}><Text numberOfLines={1} style={styles.popularTitle}>{title}</Text><Text numberOfLines={2} style={styles.popularCopy}>{copy}</Text><View style={styles.popularFooter}><Text style={styles.popularPrice}>{price}</Text><Pressable onPress={(event) => { event.stopPropagation(); addPopularPick(title, price, image); }} style={({ pressed }) => [styles.popularAdd, pressed && styles.cardPressed]} accessibilityLabel={`Add ${title} to cart`}><Text style={styles.popularAddText}>+ Add</Text></Pressable></View></View>
+                </TactilePressable>
               ))}
             </ScrollView>
-            <Text style={styles.referenceSectionLabel}>Fast delivery</Text>
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.fastRail}>
-              {filtered.filter((restaurant) => (restaurant.deliveryEta?.max ?? 99) <= 30).slice(0, 4).map((restaurant, index) => (
-                <Pressable key={restaurant.id} onPress={() => router.push(`/restaurants/${restaurant.slug}`)} style={styles.fastCard}>
-                  <View style={styles.fastImageWrap}><Image source={normalizeImageSource(mealoraRestaurantImages[index % mealoraRestaurantImages.length])} style={styles.fastImage} />{restaurant.deliveryFeeMinor === 0 && <Text style={styles.fastOffer}>Free delivery</Text>}</View>
-                  <Text style={styles.fastTitle} numberOfLines={1}>{restaurant.displayName}</Text>
-                  <View style={styles.fastMetaRow}><MaterialCommunityIcons name="clock-outline" size={13} color="#68766E" /><Text style={styles.fastMeta}>{restaurant.deliveryEta?.min ?? 20}-{restaurant.deliveryEta?.max ?? 30} min</Text></View>
-                </Pressable>
-              ))}
-            </ScrollView>
+            {filtered.some((restaurant) => (restaurant.deliveryEta?.max ?? 99) <= 30) && <><Text style={styles.referenceSectionLabel}>Fast delivery</Text>
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.fastRail}>
+                {filtered.filter((restaurant) => (restaurant.deliveryEta?.max ?? 99) <= 30).slice(0, 4).map((restaurant, index) => (
+                  <Pressable key={restaurant.id} onPress={() => router.push(`/restaurants/${restaurant.slug}`)} style={({ pressed }) => [styles.fastCard, pressed && styles.cardPressed]}>
+                    <View style={styles.fastImageWrap}><Image source={normalizeImageSource(mealoraRestaurantImages[index % mealoraRestaurantImages.length])} style={styles.fastImage} />{restaurant.deliveryFeeMinor === 0 && <Text style={styles.fastOffer}>Free delivery</Text>}</View>
+                    <View style={styles.fastBody}><Text style={styles.fastTitle} numberOfLines={1}>{restaurant.displayName}</Text><Text numberOfLines={1} style={styles.fastCuisine}>{restaurant.cuisines[0] ?? "Restaurant"}</Text><View style={styles.fastMetaRow}><MaterialCommunityIcons name="clock-outline" size={14} color="#526159" /><Text style={styles.fastMeta}>{restaurant.deliveryEta?.min ?? 20}-{restaurant.deliveryEta?.max ?? 30} min</Text><MaterialCommunityIcons name="chevron-right" size={17} color="#B74732" style={styles.fastArrow} /></View></View>
+                  </Pressable>
+                ))}
+              </ScrollView></>}
             <View style={styles.spotlight}><View style={styles.spotlightCopy}><Text style={styles.spotlightLabel}>Mealora picks</Text><Text style={styles.spotlightTitle}>Fresh choices for every mood</Text><Text style={styles.spotlightText}>Browse offers from restaurants delivering nearby</Text><Pressable onPress={() => router.push("/offers")} style={styles.spotlightButton}><Text style={styles.spotlightButtonText}>Explore offers</Text><MaterialCommunityIcons name="arrow-right" size={15} color="#FFFDF8" /></Pressable></View><Image source={normalizeImageSource(mealoraFoodImage("spotlight"))} style={styles.spotlightImage} /></View>
             <View style={styles.restaurantSectionHeader}>
               <View>
                 <Text style={styles.sectionEyebrow}>Nearby</Text>
-                <Text style={styles.sectionTitle}>{mode === "OFFERS" ? "Offers near you" : mode === "DINING" ? "Dining near you" : "Restaurants near you"}</Text>
+                <Text style={styles.sectionTitle}>Restaurants near you</Text>
               </View>
               <Pressable onPress={() => router.push("/search")} style={styles.seeAllButton}>
                 <Text style={styles.seeAll}>See all</Text>
-                <MaterialCommunityIcons name="chevron-right" size={18} color="#E85D3F" />
+                <MaterialCommunityIcons name="chevron-right" size={18} color="#B74732" />
               </Pressable>
             </View>
             <View style={styles.filterRow}>
@@ -585,7 +578,6 @@ export default function HomeScreen() {
               <ActivityIndicator color="#F7B08E" style={styles.loader} />
             )}
           </View>
-          )
         }
         renderItem={({ item, index }) => <RestaurantCard restaurant={item} imageIndex={index} />}
         ListEmptyComponent={
@@ -628,47 +620,43 @@ export default function HomeScreen() {
 
 function RestaurantCard({ restaurant, imageIndex }: { restaurant: PublicRestaurant; imageIndex: number }) {
   const [favorite, setFavorite] = useState(false);
+  const favoriteScale = useRef(new Animated.Value(1)).current;
   useEffect(() => { void AsyncStorage.getItem(FAVORITES_KEY).then((value) => { const saved = value ? JSON.parse(value) as Array<{ slug: string }> : []; setFavorite(saved.some((item) => item.slug === restaurant.slug)); }).catch(() => undefined); }, [restaurant.slug]);
-  const toggleFavorite = async () => { const value = await AsyncStorage.getItem(FAVORITES_KEY); const saved = value ? JSON.parse(value) as Array<{ slug: string; name: string; cuisine: string; imageUrl?: string }> : []; const next = favorite ? saved.filter((item) => item.slug !== restaurant.slug) : [...saved.filter((item) => item.slug !== restaurant.slug), { slug: restaurant.slug, name: restaurant.displayName, cuisine: restaurant.cuisines.join(" · "), imageUrl: mealoraRestaurantImages[imageIndex % mealoraRestaurantImages.length] }]; setFavorite(!favorite); await AsyncStorage.setItem(FAVORITES_KEY, JSON.stringify(next)); };
+  const toggleFavorite = async () => { tapHaptic(); Animated.sequence([Animated.timing(favoriteScale, { toValue: 1.18, duration: 100, useNativeDriver: true }), Animated.spring(favoriteScale, { toValue: 1, friction: 5, tension: 220, useNativeDriver: true })]).start(); const value = await AsyncStorage.getItem(FAVORITES_KEY); const saved = value ? JSON.parse(value) as Array<{ slug: string; name: string; cuisine: string; imageUrl?: string }> : []; const next = favorite ? saved.filter((item) => item.slug !== restaurant.slug) : [...saved.filter((item) => item.slug !== restaurant.slug), { slug: restaurant.slug, name: restaurant.displayName, cuisine: restaurant.cuisines.join(" · "), imageUrl: mealoraRestaurantImages[imageIndex % mealoraRestaurantImages.length] }]; setFavorite(!favorite); await AsyncStorage.setItem(FAVORITES_KEY, JSON.stringify(next)); };
   const isOpen = restaurant.operationalStatus === "OPEN";
   return (
-    <Pressable
-      style={({ pressed }) => [styles.card, pressed && styles.cardPressed]}
+    <TactilePressable
+      scaleTo={0.98}
+      style={styles.card}
       onPress={() => router.push(`/restaurants/${restaurant.slug}`)}
     >
       <View style={styles.cardImage}>
         <Image
-          source={normalizeImageSource(mealoraRestaurantImages[imageIndex % mealoraRestaurantImages.length])}
-          style={styles.cardCover}
+          source={normalizeImageSource(restaurant.coverImageUrl?.startsWith("http") ? restaurant.coverImageUrl : mealoraRestaurantImages[imageIndex % mealoraRestaurantImages.length])}
+          style={[styles.cardCover, !isOpen && styles.cardCoverClosed]}
         />
-        {restaurant.coverImageUrl?.startsWith("http") && (
-          <Image
-            source={normalizeImageSource(restaurant.coverImageUrl)}
-            style={styles.cardCover}
-          />
-        )}
         <View style={styles.rating}>
           <MaterialCommunityIcons name="star" size={13} color="#FFFDF8" />
           <Text style={styles.ratingText}>4.7</Text>
         </View>
-        <Pressable onPress={(event) => { event.stopPropagation(); void toggleFavorite(); }} style={styles.favorite} accessibilityLabel={favorite ? "Remove favorite" : "Add favorite"}><MaterialCommunityIcons name={favorite ? "heart" : "heart-outline"} size={20} color="#B74732" /></Pressable>
+        <AnimatedPressable onPress={(event) => { event.stopPropagation(); void toggleFavorite(); }} style={[styles.favorite, { transform: [{ scale: favoriteScale }] }]} accessibilityLabel={favorite ? "Remove favorite" : "Add favorite"}><MaterialCommunityIcons name={favorite ? "heart" : "heart-outline"} size={20} color="#B74732" /></AnimatedPressable>
       </View>
       <View style={styles.cardBody}>
         <View style={styles.nameRow}>
-          <Text style={styles.cardTitle}>{restaurant.displayName}</Text>
+          <Text numberOfLines={1} style={styles.cardTitle}>{restaurant.displayName}</Text>
           <View style={styles.statusWrap}><View style={[styles.statusDot, !isOpen && styles.statusDotClosed]} /><Text style={[styles.status, !isOpen && styles.closed]}>{isOpen ? "Open" : "Closed"}</Text></View>
         </View>
-        <Text style={styles.cuisine}>
+        <Text numberOfLines={1} style={styles.cuisine}>
           {restaurant.cuisines.join(" · ") || "Restaurant"} ·{" "}
           {restaurant.addressSummary ?? restaurant.city ?? "Nearby"}
         </Text>
         <View style={styles.metaRow}>
           <View style={styles.metaItem}><MaterialCommunityIcons name="clock-outline" size={15} color="#526159" /><Text style={styles.meta}>{restaurant.deliveryEta ? `${restaurant.deliveryEta.min}-${restaurant.deliveryEta.max} min` : "Delivery"}</Text></View>
           <View style={styles.metaDivider} />
-          <View style={styles.metaItem}><MaterialCommunityIcons name="moped-outline" size={15} color="#526159" /><Text style={styles.meta}>{restaurant.deliveryFeeMinor === 0 ? "Free delivery" : `${money(restaurant.deliveryFeeMinor)} delivery`}</Text></View>
+          <View style={styles.metaItem}><MaterialCommunityIcons name="moped-outline" size={15} color="#526159" />{restaurant.deliveryFeeMinor === 0 ? <Text style={styles.freeDeliveryBadge}>Free delivery</Text> : <Text style={styles.meta}>{money(restaurant.deliveryFeeMinor)} delivery</Text>}</View>
         </View>
       </View>
-    </Pressable>
+    </TactilePressable>
   );
 }
 
@@ -704,15 +692,14 @@ const styles = StyleSheet.create({
     width: 50,
   },
   pinShape: { alignItems: "center", backgroundColor: "#123D32", borderRadius: 10, height: 18, justifyContent: "center", transform: [{ rotate: "45deg" }], width: 18 },
-  pinDot: { backgroundColor: "#F5F2EA", borderRadius: 4, height: 7, transform: [{ rotate: "-45deg" }], width: 7 },
+  pinDot: { backgroundColor: "#F7F4EE", borderRadius: 4, height: 7, transform: [{ rotate: "-45deg" }], width: 7 },
   locationCopy: { flex: 1 },
   welcome: { color: "#14231D", fontSize: 14, fontWeight: "600", marginBottom: 4 },
   delivering: {
     color: "#819087",
     fontSize: 8,
     fontWeight: "600",
-    letterSpacing: 1.35,
-  },
+    },
   locationStrong: {
     color: "#14231D",
     fontSize: 13,
@@ -753,6 +740,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     flex: 1,
     flexDirection: "row",
+    gap: 6,
     justifyContent: "center",
     paddingHorizontal: 10,
     paddingVertical: 10,
@@ -762,6 +750,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     flex: 1,
     flexDirection: "row",
+    gap: 6,
     justifyContent: "center",
     paddingHorizontal: 10,
     paddingVertical: 10,
@@ -771,21 +760,27 @@ const styles = StyleSheet.create({
   modeText: { color: "#526159", fontSize: 12, fontWeight: "500" },
   promoHero: {
     backgroundColor: "#173E32",
-    borderRadius: 16,
-    height: 224,
-    marginTop: 20,
+    borderRadius: 18,
+    height: 184,
+    marginTop: 8,
     overflow: "hidden",
     position: "relative",
   },
-  promoCopy: { height: "100%", padding: 20, position: "relative", width: "60%", zIndex: 4 },
-  promoEyebrow: { color: "#D9E5DF", fontSize: 11, fontWeight: "500" },
-  promoTitle: { color: "#FFFDF8", fontSize: 34, fontWeight: "500", lineHeight: 36, marginTop: 8 },
-  promoSubtitle: { color: "#D9E5DF", fontSize: 12, lineHeight: 17, marginTop: 8, width: 168 },
-  promoButton: { alignItems: "center", alignSelf: "flex-start", backgroundColor: "#FFFDF8", borderRadius: 9, flexDirection: "row", gap: 8, left: 20, minHeight: 40, paddingHorizontal: 12, paddingVertical: 9, position: "absolute", top: 164, zIndex: 8 },
-  promoButtonText: { color: "#123D32", fontSize: 12, fontWeight: "600" },
-  promoArrow: { color: "#123D32", fontSize: 18, fontWeight: "500", lineHeight: 14, marginLeft: 6 },
-  promoImage: { height: "100%", position: "absolute", right: 0, width: "52%", zIndex: 1 },
-  promoImageShade: { backgroundColor: "rgba(18,61,50,0.18)", bottom: 0, position: "absolute", right: 0, top: 0, width: "52%", zIndex: 2 },
+  promoCopy: { height: "100%", padding: 16, position: "relative", width: "78%", zIndex: 4 },
+  promoLive: { alignItems: "center", alignSelf: "flex-start", backgroundColor: "rgba(255,253,248,0.16)", borderColor: "rgba(255,253,248,0.22)", borderRadius: 20, borderWidth: 1, flexDirection: "row", gap: 6, paddingHorizontal: 8, paddingVertical: 4 },
+  promoLiveDot: { backgroundColor: "#C9EE62", borderRadius: 4, height: 8, width: 8 },
+  promoLiveText: { color: "#FFFDF8", fontSize: 10, fontWeight: "600" },
+  promoEyebrow: { color: "#D9E5DF", fontSize: 10, fontWeight: "500", marginTop: 8 },
+  promoTitle: { color: "#FFFDF8", fontSize: 28, fontWeight: "600", lineHeight: 30, marginTop: 4 },
+  promoSubtitle: { color: "#E8F0EB", fontSize: 11, lineHeight: 15, marginTop: 5, maxWidth: 180 },
+  promoFooter: { alignItems: "center", bottom: 12, flexDirection: "row", gap: 9, left: 16, position: "absolute" },
+  promoButton: { alignItems: "center", alignSelf: "flex-start", backgroundColor: "#FFFDF8", borderRadius: 9, flexDirection: "row", gap: 7, minHeight: 34, paddingHorizontal: 10, paddingVertical: 7 },
+  promoButtonText: { color: "#123D32", fontSize: 11, fontWeight: "600" },
+  promoMetaPill: { alignItems: "center", backgroundColor: "rgba(255,255,255,0.18)", borderColor: "rgba(255,255,255,0.24)", borderRadius: 999, borderWidth: 1, flexDirection: "row", gap: 5, paddingHorizontal: 8, paddingVertical: 6 },
+  promoMeta: { color: "#FFFDF8", fontSize: 10, fontWeight: "600" },
+  promoImage: { height: "100%", position: "absolute", width: "100%", zIndex: 1 },
+  promoImageShade: { backgroundColor: "rgba(10,25,20,0.22)", bottom: 0, left: 0, position: "absolute", right: 0, top: 0, zIndex: 2 },
+  promoImageShadeStrong: { backgroundColor: "rgba(10,35,27,0.72)", bottom: 0, left: 0, position: "absolute", top: 0, width: "72%", zIndex: 3 },
   promoDots: { bottom: 9, flexDirection: "row", gap: 5, justifyContent: "center", left: 0, position: "absolute", right: 0, zIndex: 5 },
   promoDot: { backgroundColor: "rgba(255,255,255,0.55)", borderRadius: 3, height: 5, width: 5 },
   promoDotActive: { backgroundColor: "#FFF", borderRadius: 3, height: 5, width: 14 },
@@ -814,38 +809,49 @@ const styles = StyleSheet.create({
     fontWeight: "500",
     marginTop: 5,
   },
-  cravingSection: { marginTop: 18 },
+  cravingSection: { marginBottom: 12, marginTop: 20 },
   sectionRowCompact: { alignItems: "center", flexDirection: "row", justifyContent: "space-between", marginBottom: 10 },
-  cravingTitle: { color: "#17211C", fontSize: 16, fontWeight: "600" },
-  clearCraving: { color: "#E85D3F", fontSize: 11, fontWeight: "600" },
-  foodRail: { gap: 10, paddingBottom: 3 },
-  foodHomeCard: { backgroundColor: "#FFFDF8", borderColor: "#E2E1D6", borderRadius: 16, borderWidth: 1, overflow: "hidden", paddingBottom: 10, width: 154 },
-  foodHomeImage: { backgroundColor: "#DDEBCB", height: 100, width: "100%" },
-  foodHomeName: { color: "#14231D", fontSize: 13, fontWeight: "600", marginHorizontal: 10, marginTop: 9 },
-  foodHomeRestaurant: { color: "#68766E", fontSize: 10, marginHorizontal: 10, marginTop: 4 },
-  foodHomeMeta: { alignItems: "center", flexDirection: "row", justifyContent: "space-between", marginHorizontal: 10, marginTop: 7 },
-  foodHomePrice: { color: "#123D32", fontSize: 12, fontWeight: "600" },
-  foodHomeCategory: { color: "#E85D3F", fontSize: 9, fontWeight: "600", maxWidth: 70 },
+  cravingTitle: { color: "#1F2A25", fontSize: 16, fontWeight: "600" },
+  clearCraving: { color: "#B74732", fontSize: 11, fontWeight: "600" },
+  foodRail: { gap: 12, paddingBottom: 4 },
+  foodHomeCard: { backgroundColor: "#FFFDF8", borderColor: "#E5DED2", borderRadius: 16, borderWidth: 1, overflow: "hidden", width: 168 },
+  foodHomeImageWrap: { height: 108, position: "relative" },
+  foodHomeImage: { backgroundColor: "#DDEBCB", height: "100%", width: "100%" },
+  foodHomeCategoryBadge: { backgroundColor: "rgba(18,61,50,0.92)", borderRadius: 6, bottom: 8, left: 8, maxWidth: 112, paddingHorizontal: 8, paddingVertical: 5, position: "absolute" },
+  foodHomeBody: { padding: 12 },
+  foodHomeName: { color: "#14231D", fontSize: 14, fontWeight: "600" },
+  foodHomeRestaurant: { color: "#68766E", fontSize: 11, marginTop: 4 },
+  foodHomeMeta: { alignItems: "center", flexDirection: "row", justifyContent: "space-between", marginTop: 12 },
+  foodHomePrice: { color: "#123D32", fontSize: 14, fontWeight: "600" },
+  foodHomeCategory: { color: "#FFFDF8", fontSize: 9, fontWeight: "600" },
+  foodHomeAction: { alignItems: "center", backgroundColor: "#EDE8DE", borderRadius: 10, height: 28, justifyContent: "center", width: 28 },
   cravingEmpty: { color: "#68766E", fontSize: 12, paddingVertical: 12 },
+  inlineEmpty: { alignItems: "center", backgroundColor: "#FFFDF8", borderColor: "#E5DED2", borderRadius: 12, borderWidth: 1, flexDirection: "row", gap: 10, padding: 16 },
   popularRail: { gap: 12, paddingBottom: 4 },
-  popularCard: { backgroundColor: "#FFFDF8", borderColor: "#E5DED2", borderRadius: 16, borderWidth: 1, overflow: "hidden", paddingBottom: 16, width: 176 },
-  popularImageWrap: { height: 124, position: "relative" },
+  popularCard: { backgroundColor: "#FFFDF8", borderColor: "#E5DED2", borderRadius: 16, borderWidth: 1, overflow: "hidden", width: 176 },
+  popularImageWrap: { height: 120, position: "relative" },
   popularImage: { height: "100%", width: "100%" },
-  popularBadge: { backgroundColor: "rgba(18,61,50,0.92)", borderRadius: 6, color: "#FFFDF8", fontSize: 10, fontWeight: "500", left: 8, paddingHorizontal: 7, paddingVertical: 5, position: "absolute", top: 8 },
-  popularAdd: { alignItems: "center", backgroundColor: "#FFFDF8", borderColor: "#E5DED2", borderRadius: 9, borderWidth: 1, bottom: 8, height: 34, justifyContent: "center", position: "absolute", right: 8, width: 34 },
-  popularAddText: { color: "#123D32", fontSize: 24, fontWeight: "500", lineHeight: 26, marginTop: -2 },
-  popularTitle: { color: "#1F2A25", fontSize: 15, fontWeight: "600", marginHorizontal: 12, marginTop: 12, minHeight: 19 },
-  popularCopy: { color: "#68766E", fontSize: 11, lineHeight: 15, marginHorizontal: 12, marginTop: 5, minHeight: 30 },
-  popularPrice: { color: "#1F2A25", fontSize: 17, fontWeight: "600", marginHorizontal: 12, marginTop: 9 },
+  popularBadge: { backgroundColor: "rgba(18,61,50,0.92)", borderRadius: 6, color: "#FFFDF8", fontSize: 10, fontWeight: "500", left: 8, paddingHorizontal: 8, paddingVertical: 5, position: "absolute", top: 8 },
+  popularBody: { minHeight: 116, padding: 12 },
+  popularAdd: { alignItems: "center", backgroundColor: "#DDEBCB", borderRadius: 999, minHeight: 30, justifyContent: "center", paddingHorizontal: 10 },
+  popularAddText: { color: "#123D32", fontSize: 11, fontWeight: "600" },
+  popularTitle: { color: "#1F2A25", fontSize: 15, fontWeight: "600" },
+  popularCopy: { color: "#68766E", fontSize: 11, lineHeight: 16, marginTop: 5, minHeight: 34 },
+  popularFooter: { alignItems: "center", flexDirection: "row", justifyContent: "space-between", marginTop: 12 },
+  popularPrice: { color: "#123D32", fontSize: 17, fontWeight: "600" },
+  popularAction: { alignItems: "center", backgroundColor: "#EDE8DE", borderRadius: 10, height: 30, justifyContent: "center", width: 30 },
   referenceSectionLabel: { color: "#1F2A25", fontSize: 17, fontWeight: "600", marginTop: 32, marginBottom: 12 },
-  fastRail: { gap: 10, paddingBottom: 2 },
-  fastCard: { backgroundColor: "#FFFDF8", borderColor: "#E5DED2", borderRadius: 14, borderWidth: 1, overflow: "hidden", width: 148 },
-  fastImageWrap: { height: 94, position: "relative" },
+  fastRail: { gap: 12, paddingBottom: 4 },
+  fastCard: { backgroundColor: "#FFFDF8", borderColor: "#E5DED2", borderRadius: 16, borderWidth: 1, overflow: "hidden", width: 160 },
+  fastImageWrap: { height: 100, position: "relative" },
   fastImage: { height: "100%", width: "100%" },
-  fastOffer: { backgroundColor: "rgba(18,61,50,0.92)", borderRadius: 5, bottom: 6, color: "#FFFDF8", fontSize: 9, fontWeight: "500", left: 6, paddingHorizontal: 6, paddingVertical: 4, position: "absolute" },
-  fastTitle: { color: "#1F2A25", fontSize: 13, fontWeight: "600", marginHorizontal: 10, marginTop: 10 },
-  fastMetaRow: { alignItems: "center", flexDirection: "row", marginHorizontal: 9, marginTop: 4, marginBottom: 10 },
-  fastMeta: { color: "#68766E", fontSize: 11, marginLeft: 4 },
+  fastOffer: { backgroundColor: "rgba(18,61,50,0.92)", borderRadius: 6, bottom: 8, color: "#FFFDF8", fontSize: 9, fontWeight: "500", left: 8, paddingHorizontal: 7, paddingVertical: 5, position: "absolute" },
+  fastBody: { padding: 12 },
+  fastTitle: { color: "#1F2A25", fontSize: 14, fontWeight: "600" },
+  fastCuisine: { color: "#68766E", fontSize: 10, marginTop: 4 },
+  fastMetaRow: { alignItems: "center", flexDirection: "row", marginTop: 10 },
+  fastMeta: { color: "#526159", fontSize: 11, fontWeight: "500", marginLeft: 5 },
+  fastArrow: { marginLeft: "auto" },
   spotlight: { backgroundColor: "#E6EEDF", borderRadius: 16, flexDirection: "row", marginTop: 32, minHeight: 144, overflow: "hidden" },
   spotlightCopy: { flex: 1, padding: 16 },
   spotlightLabel: { color: "#526159", fontSize: 11, fontWeight: "500" },
@@ -875,7 +881,7 @@ const styles = StyleSheet.create({
   filterChip: {
     alignItems: "center",
     backgroundColor: "#FFFDF8",
-    borderColor: "#E2E1D6",
+    borderColor: "#E5DED2",
     borderRadius: 16,
     borderWidth: 1,
     flexDirection: "row",
@@ -893,42 +899,42 @@ const styles = StyleSheet.create({
   cravingResultsEyebrow: { color: "#68766E", fontSize: 11, fontWeight: "500" },
   cravingResultsTitle: { color: "#14231D", fontSize: 30, fontWeight: "600", marginTop: 7 },
   cravingResultsSubtitle: { color: "#68766E", fontSize: 13, marginTop: 5 },
-  cravingProductCard: { backgroundColor: "#FFFDF8", borderColor: "#E2E1D6", borderRadius: 19, borderWidth: 1, flexDirection: "row", marginTop: 15, overflow: "hidden" },
+  cravingProductCard: { backgroundColor: "#FFFDF8", borderColor: "#E5DED2", borderRadius: 19, borderWidth: 1, flexDirection: "row", marginTop: 15, overflow: "hidden" },
   cravingProductImage: { backgroundColor: "#E5F2EB", height: 142, width: 135 },
   cravingProductBody: { flex: 1, padding: 13 },
   cravingProductTop: { alignItems: "flex-start", flexDirection: "row" },
   cravingProductCopy: { flex: 1, paddingRight: 7 },
   cravingProductName: { color: "#14231D", fontSize: 15, fontWeight: "600" },
-  cravingProductRestaurant: { color: "#E85D3F", fontSize: 11, fontWeight: "600", marginTop: 4 },
+  cravingProductRestaurant: { color: "#B74732", fontSize: 11, fontWeight: "600", marginTop: 4 },
   cravingProductPrice: { color: "#123D32", fontSize: 15, fontWeight: "600" },
   cravingProductDescription: { color: "#68766E", fontSize: 11, lineHeight: 16, marginTop: 9 },
   cravingProductMeta: { alignItems: "center", flexDirection: "row", justifyContent: "space-between", marginTop: 11 },
   cravingProductCategory: { color: "#68766E", flex: 1, fontSize: 10, fontWeight: "500" },
   cravingProductDelivery: { alignItems: "center", flexDirection: "row" },
   cravingProductDeliveryText: { color: "#2F805B", fontSize: 10, fontWeight: "600", marginLeft: 3 },
-  cravingResultsEmpty: { alignItems: "center", backgroundColor: "#FFFDF8", borderColor: "#E2E1D6", borderRadius: 18, borderWidth: 1, marginTop: 28, padding: 28 },
+  cravingResultsEmpty: { alignItems: "center", backgroundColor: "#FFFDF8", borderColor: "#E5DED2", borderRadius: 18, borderWidth: 1, marginTop: 28, padding: 28 },
   cravingEmptyTitle: { color: "#14231D", fontSize: 17, fontWeight: "600", marginTop: 12 },
   cravingEmptyCopy: { color: "#68766E", fontSize: 12, marginTop: 5, textAlign: "center" },
   filterBackdrop: { backgroundColor: "rgba(10, 24, 18, 0.42)", flex: 1, justifyContent: "flex-end" },
-  filterSheet: { backgroundColor: "#F5F2EA", borderTopLeftRadius: 26, borderTopRightRadius: 26, padding: 20, paddingBottom: 30 },
+  filterSheet: { backgroundColor: "#F7F4EE", borderTopLeftRadius: 26, borderTopRightRadius: 26, padding: 20, paddingBottom: 30 },
   filterSheetHeader: { alignItems: "center", flexDirection: "row", justifyContent: "space-between" },
   filterSheetTitle: { color: "#14231D", fontSize: 22, fontWeight: "600" },
   filterSheetSubtitle: { color: "#68766E", fontSize: 12, marginTop: 4 },
-  filterClose: { alignItems: "center", backgroundColor: "#FFFDF8", borderColor: "#E2E1D6", borderRadius: 20, borderWidth: 1, height: 40, justifyContent: "center", width: 40 },
+  filterClose: { alignItems: "center", backgroundColor: "#FFFDF8", borderColor: "#E5DED2", borderRadius: 20, borderWidth: 1, height: 40, justifyContent: "center", width: 40 },
   filterLabel: { color: "#14231D", fontSize: 13, fontWeight: "600", marginBottom: 10, marginTop: 22 },
   filterOptionsRow: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  filterOption: { backgroundColor: "#FFFDF8", borderColor: "#E2E1D6", borderRadius: 13, borderWidth: 1, paddingHorizontal: 12, paddingVertical: 10 },
+  filterOption: { backgroundColor: "#FFFDF8", borderColor: "#E5DED2", borderRadius: 13, borderWidth: 1, paddingHorizontal: 12, paddingVertical: 10 },
   filterOptionActive: { backgroundColor: "#123D32", borderColor: "#123D32" },
   filterOptionText: { color: "#68766E", fontSize: 11, fontWeight: "600" },
   filterOptionTextActive: { color: "#C9EE62" },
-  filterToggle: { alignItems: "center", backgroundColor: "#FFFDF8", borderColor: "#E2E1D6", borderRadius: 14, borderWidth: 1, flexDirection: "row", marginBottom: 8, padding: 12 },
+  filterToggle: { alignItems: "center", backgroundColor: "#FFFDF8", borderColor: "#E5DED2", borderRadius: 14, borderWidth: 1, flexDirection: "row", marginBottom: 8, padding: 12 },
   filterToggleCopy: { flex: 1, marginLeft: 10 },
   filterToggleTitle: { color: "#14231D", fontSize: 13, fontWeight: "600" },
   filterToggleText: { color: "#68766E", fontSize: 11, marginTop: 3 },
   filterActions: { alignItems: "center", flexDirection: "row", gap: 10, marginTop: 26 },
   clearFilterButton: { alignItems: "center", borderColor: "#123D32", borderRadius: 14, borderWidth: 1, paddingVertical: 14, width: 100 },
   clearFilterText: { color: "#123D32", fontSize: 12, fontWeight: "600" },
-  applyFilterButton: { alignItems: "center", backgroundColor: "#E85D3F", borderRadius: 14, flex: 1, paddingVertical: 14 },
+  applyFilterButton: { alignItems: "center", backgroundColor: "#B74732", borderRadius: 14, flex: 1, paddingVertical: 14 },
   applyFilterText: { color: "#FFFDF8", fontSize: 13, fontWeight: "600" },
   notice: {
     alignItems: "center",
@@ -943,16 +949,17 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
   },
   noticeCopy: { alignItems: "center", flex: 1, flexDirection: "row" },
-  noticeDot: { backgroundColor: "#E85D3F", borderRadius: 4, height: 8, marginRight: 8, width: 8 },
+  noticeDot: { backgroundColor: "#B74732", borderRadius: 4, height: 8, marginRight: 8, width: 8 },
   noticeText: { color: "#123D32", flex: 1, fontSize: 11, fontWeight: "500", lineHeight: 15 },
   retry: { color: "#123D32", fontSize: 11, fontWeight: "600", marginLeft: 10 },
   loader: { marginVertical: 14 },
   cardRow: { gap: 12 },
   card: {
+    ...shadows.card,
     flex: 1,
-    backgroundColor: "#FFFDF8",
-    borderColor: "#E5DED2",
-    borderRadius: 16,
+    backgroundColor: colors.surface,
+    borderColor: colors.border,
+    borderRadius: radii.lg,
     borderWidth: 1,
     marginBottom: 16,
     overflow: "hidden",
@@ -970,6 +977,7 @@ const styles = StyleSheet.create({
     position: "absolute",
     width: "100%",
   },
+  cardCoverClosed: { opacity: 0.65 },
   logoBadge: {
     alignItems: "center",
     backgroundColor: "#123D32",
@@ -997,7 +1005,7 @@ const styles = StyleSheet.create({
   favoriteText: { color: "#B74732", fontSize: 21, lineHeight: 23 },
   cardBody: { minHeight: 128, paddingHorizontal: 16, paddingVertical: 16 },
   nameRow: { alignItems: "center", flexDirection: "row" },
-  cardTitle: { color: "#1F2A25", flex: 1, fontSize: 18, fontWeight: "600" },
+  cardTitle: { color: colors.ink, flex: 1, flexShrink: 1, fontSize: 18, fontWeight: "600" },
   statusWrap: { alignItems: "center", flexDirection: "row", marginLeft: 8 },
   statusDot: { backgroundColor: "#2F805B", borderRadius: 4, height: 7, marginRight: 5, width: 7 },
   statusDotClosed: { backgroundColor: "#B74732" },
@@ -1007,11 +1015,12 @@ const styles = StyleSheet.create({
     fontWeight: "500",
   },
   closed: { color: "#C65338" },
-  cuisine: { color: "#68766E", fontSize: 12, lineHeight: 18, marginTop: 6, minHeight: 28 },
+  cuisine: { color: colors.muted, fontSize: 12, lineHeight: 18, marginTop: 6, minHeight: 28 },
   metaRow: { alignItems: "center", flexDirection: "row", marginTop: 12 },
   metaItem: { alignItems: "center", flexDirection: "row" },
   metaDivider: { backgroundColor: "#D8D2C8", height: 14, marginHorizontal: 10, width: 1 },
   meta: { color: "#526159", fontSize: 12, fontWeight: "500", marginLeft: 5 },
+  freeDeliveryBadge: { backgroundColor: colors.greenSoft, borderRadius: radii.sm, color: colors.green, fontSize: 11, fontWeight: "600", marginLeft: 5, paddingHorizontal: 7, paddingVertical: 4 },
   empty: {
     color: "#68766E",
     fontSize: 15,

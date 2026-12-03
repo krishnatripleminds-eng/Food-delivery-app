@@ -136,7 +136,7 @@ const styles = StyleSheet.create({
   heroImage: { backgroundColor: "#123D32", bottom: -32, left: -24, position: "absolute", right: -24, top: -32 },
   heroShade: { backgroundColor: "rgba(7, 24, 19, 0.48)", bottom: 0, left: 0, position: "absolute", right: 0, top: 0 },
   brandRow: { alignItems: "center", flexDirection: "row" },
-  brandMark: { alignItems: "center", backgroundColor: "#E85D3F", borderRadius: 10, height: 38, justifyContent: "center", width: 38 },
+  brandMark: { alignItems: "center", backgroundColor: "#B74732", borderRadius: 10, height: 38, justifyContent: "center", width: 38 },
   brandLetter: { color: "#FFFDF8", fontSize: 19, fontWeight: "600" },
   brandName: { color: "#FFFDF8", fontSize: 20, fontWeight: "600", marginLeft: 10 },
   heroCopy: { maxWidth: 312 },

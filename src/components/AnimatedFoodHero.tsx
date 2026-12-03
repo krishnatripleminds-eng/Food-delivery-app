@@ -28,7 +28,7 @@ type AnimatedFoodHeroProps = {
 
 const slides: HeroSlide[] = [
   {
-    eyebrow: "LIMITED TIME · MEALORA SPECIAL",
+    eyebrow: "Mealora special",
     title: "Made fresh.\nMade for you.",
     description: "Real ingredients, deliciously made for your next craving.",
     cta: "Order now",
@@ -37,7 +37,7 @@ const slides: HeroSlide[] = [
     accent: "#C9EE62",
   },
   {
-    eyebrow: "FRESH PICKS",
+    eyebrow: "Fresh picks",
     title: "Your next\ncraving awaits.",
     description: "Handpicked restaurants, ready when you are.",
     cta: "Explore offers",
@@ -46,7 +46,7 @@ const slides: HeroSlide[] = [
     accent: "#C9EE62",
   },
   {
-    eyebrow: "SWEET MOMENTS",
+    eyebrow: "Sweet moments",
     title: "Little treats.\nBig happiness.",
     description: "Make room for something delicious today.",
     cta: "Find a treat",
@@ -189,7 +189,7 @@ export function AnimatedFoodHero({
       <Animated.View style={[styles.blobSmall, { transform: [{ translateY: backgroundTranslate }] }]} />
       <View style={styles.orbitOne} />
       <View style={styles.orbitTwo} />
-      <View style={styles.promiseBadge}><MaterialCommunityIcons name="silverware-fork-knife" size={13} color="#123D32" /><Text style={styles.promiseText}>FRESH TODAY</Text></View>
+      <View style={styles.promiseBadge}><MaterialCommunityIcons name="silverware-fork-knife" size={13} color="#123D32" /><Text style={styles.promiseText}>Fresh today</Text></View>
 
       <Animated.View
         style={[
@@ -299,24 +299,24 @@ const styles = StyleSheet.create({
     width: 164,
   },
   promiseBadge: { alignItems: "center", backgroundColor: "#C9EE62", borderRadius: 999, flexDirection: "row", left: 16, paddingHorizontal: 8, paddingVertical: 5, position: "absolute", top: 14, zIndex: 6 },
-  promiseText: { color: "#123D32", fontSize: 8, fontWeight: "900", letterSpacing: 0.7, marginLeft: 5 },
+  promiseText: { color: "#123D32", fontSize: 8, fontWeight: "600", marginLeft: 5 },
   heroCopy: { bottom: 0, justifyContent: "flex-start", left: 0, paddingLeft: 20, paddingRight: 8, paddingTop: 58, position: "absolute", top: 0, width: "52%", zIndex: 3 },
-  eyebrow: { color: "#C9EE62", fontSize: 8, fontWeight: "900", letterSpacing: 1.4 },
-  title: { color: "#FFFDF8", fontSize: 25, fontWeight: "900", lineHeight: 28, marginTop: 10 },
+  eyebrow: { color: "#C9EE62", fontSize: 8, fontWeight: "600" },
+  title: { color: "#FFFDF8", fontSize: 25, fontWeight: "600", lineHeight: 28, marginTop: 10 },
   description: { color: "#C5D5CC", fontSize: 11, lineHeight: 16, marginTop: 10, maxWidth: 155 },
   heroMeta: { alignItems: "center", flexDirection: "row", marginTop: 13 },
   metaDot: { backgroundColor: "#C9EE62", borderRadius: 4, height: 6, marginRight: 5, width: 6 },
-  metaText: { color: "#D9E8B8", fontSize: 9, fontWeight: "800" },
+  metaText: { color: "#D9E8B8", fontSize: 9, fontWeight: "600" },
   cta: { alignItems: "center", backgroundColor: "#C9EE62", borderRadius: 18, flexDirection: "row", gap: 7, marginTop: 17, paddingHorizontal: 15, paddingVertical: 10, shadowColor: "#C9EE62", shadowOffset: { height: 3, width: 0 }, shadowOpacity: 0.2, shadowRadius: 8, elevation: 2, alignSelf: "flex-start" },
   ctaPressed: { opacity: 0.82 },
-  ctaText: { color: "#FFFDF8", fontSize: 11, fontWeight: "900" },
+  ctaText: { color: "#FFFDF8", fontSize: 11, fontWeight: "600" },
   mainFood: { bottom: 27, height: 176, position: "absolute", right: 16, width: 154, zIndex: 2 },
   mainFoodImage: { borderColor: "rgba(255, 253, 248, 0.90)", borderRadius: 20, borderWidth: 3, height: "100%", shadowColor: "#071C16", shadowOffset: { height: 8, width: 0 }, shadowOpacity: 0.28, shadowRadius: 14, width: "100%" },
-  imageTag: { alignItems: "center", backgroundColor: "#E85D3F", borderRadius: 999, bottom: 22, flexDirection: "row", paddingHorizontal: 10, paddingVertical: 7, position: "absolute", right: 22, zIndex: 5 },
-  imageTagText: { color: "#FFFDF8", fontSize: 9, fontWeight: "900", marginLeft: 4 },
+  imageTag: { alignItems: "center", backgroundColor: "#B74732", borderRadius: 999, bottom: 22, flexDirection: "row", paddingHorizontal: 10, paddingVertical: 7, position: "absolute", right: 22, zIndex: 5 },
+  imageTagText: { color: "#FFFDF8", fontSize: 9, fontWeight: "600", marginLeft: 4 },
   secondaryFood: { display: "none" },
   secondaryFoodImage: { height: "100%", width: "100%" },
   pagination: { display: "none" },
   dot: { backgroundColor: "#9FB989", borderRadius: 4, height: 5, width: 5 },
-  dotActive: { backgroundColor: "#E85D3F", width: 20 },
+  dotActive: { backgroundColor: "#B74732", width: 20 },
 });

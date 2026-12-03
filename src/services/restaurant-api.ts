@@ -24,7 +24,10 @@ export const API_BASE_URL = process.env.EXPO_PUBLIC_API_BASE_URL ?? 'http://10.0
 
 async function getJson<T>(path: string): Promise<T> {
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 3500);
+  // Neon's compute can take a few seconds to wake after being idle. A 3.5s
+  // timeout pushed the Customer app into preview mode even though the API was
+  // healthy and completed the request shortly afterwards.
+  const timeout = setTimeout(() => controller.abort(), 15000);
   try {
     const response = await fetch(`${API_BASE_URL}${path}`, { signal: controller.signal });
     if (!response.ok) throw new Error(`Mealora API returned ${response.status}`);
