@@ -1655,3 +1655,87 @@
   .app[data-role="admin"] .mobileHeader .brand { color: #103f34; }
   .app[data-role="admin"] .main { width: 100%; margin-left: 0; }
 }
+
+/* Mealora admin refresh: quiet chrome, clear hierarchy, and a single lime
+   signal for active work. */
+.app[data-role="admin"] {
+  --admin-ink: #17382f;
+  --admin-ink-soft: #49635a;
+  --admin-muted: #82918a;
+  --admin-paper: #f7f6f1;
+  --admin-surface: #fffefa;
+  --admin-line: #e1e5dc;
+  --admin-lime: #c9ed5b;
+  --admin-orange: #d7654e;
+  background: var(--admin-paper);
+  color: var(--admin-ink);
+}
+
+.app[data-role="admin"] .sidebar {
+  width: 248px;
+  padding: 24px 14px 16px;
+  background: var(--admin-ink);
+  box-shadow: 8px 0 24px rgb(23 56 47 / 8%);
+}
+.app[data-role="admin"] .brand { gap: 11px; margin: 0 6px 20px; padding: 0 0 20px; border-bottom-color: rgb(255 255 255 / 14%); color: #fffefa; font-size: 15px; font-weight: 650; letter-spacing: .015em; }
+.app[data-role="admin"] .brandMark { width: 34px; height: 34px; border-radius: 10px; background: var(--admin-lime); color: var(--admin-ink); font-size: 16px; box-shadow: none; }
+.app[data-role="admin"] .roleStamp { margin: 0 6px 20px; padding: 9px 10px; border: 0; border-radius: 8px; background: rgb(255 255 255 / 8%); color: var(--admin-lime); font-size: 10px; letter-spacing: .12em; }
+.app[data-role="admin"] .sidebar nav > .navLabel { margin: 12px 8px 8px; color: rgb(255 255 255 / 48%); font-size: 10px; font-weight: 650; letter-spacing: .12em; }
+.app[data-role="admin"] .sidebar .navItem,
+.app[data-role="admin"] .sidebar .navGroupToggle { min-height: 38px; margin: 2px 0; padding: 8px 10px; border: 1px solid transparent; border-radius: 8px; color: rgb(255 255 255 / 72%); font-size: 12px; font-weight: 520; transition: background-color .16s ease, color .16s ease, border-color .16s ease; }
+.app[data-role="admin"] .sidebar .navItem:hover,
+.app[data-role="admin"] .sidebar .navGroupToggle:hover,
+.app[data-role="admin"] .sidebar .navItem:focus-visible,
+.app[data-role="admin"] .sidebar .navGroupToggle:focus-visible { border-color: rgb(255 255 255 / 12%); background: rgb(255 255 255 / 8%); color: #fffefa; }
+.app[data-role="admin"] .sidebar .navActive { border-color: transparent; background: var(--admin-lime); color: var(--admin-ink); font-weight: 700; box-shadow: none; }
+.app[data-role="admin"] .sidebar .navActive .navLabel,
+.app[data-role="admin"] .sidebar .navActive .navIconWrapper { color: var(--admin-ink); }
+.app[data-role="admin"] .sidebar .navGroupActive { border-color: rgb(201 237 91 / 28%); background: rgb(201 237 91 / 10%); color: var(--admin-lime); box-shadow: none; }
+.app[data-role="admin"] .sidebar .navChildren { margin: 3px 0 8px 18px; padding-left: 8px; border-left-color: rgb(255 255 255 / 18%); }
+.app[data-role="admin"] .sidebar .navLevel1 { min-height: 34px; padding: 7px 9px; font-size: 11px; }
+.app[data-role="admin"] .sidebarFooter { padding-top: 14px; color: rgb(255 255 255 / 54%); border-top-color: rgb(255 255 255 / 12%); font-size: 11px; }
+.app[data-role="admin"] .sidebarFooter .mono { color: var(--admin-lime); }
+.app[data-role="admin"] .main { padding: 20px clamp(24px, 4vw, 64px) 64px; background: var(--admin-paper); }
+.app[data-role="admin"] .topline { min-height: 42px; padding-bottom: 12px; border-bottom-color: var(--admin-line); color: var(--admin-muted); }
+.app[data-role="admin"] .systemState { padding: 6px 9px; border: 1px solid #d6e6ad; border-radius: 6px; background: #f0f7dc; color: #46612f; font-size: 10px; letter-spacing: .04em; }
+.app[data-role="admin"] .main > .pageHeader { align-items: flex-end; margin: 28px 0 24px; padding: 0 0 24px; border-bottom-color: var(--admin-line); }
+.app[data-role="admin"] .main > .pageHeader .eyebrow { margin-bottom: 10px; color: var(--admin-orange); font-size: 10px; font-weight: 700; letter-spacing: .14em; }
+.app[data-role="admin"] .main > .pageHeader h1 { max-width: 20ch; margin: 0 0 9px; color: var(--admin-ink); font-size: clamp(32px, 3.5vw, 48px); font-weight: 650; letter-spacing: -.045em; line-height: 1.02; }
+.app[data-role="admin"] .description { max-width: 620px; color: var(--admin-ink-soft); font-size: 14px; line-height: 1.6; }
+.app[data-role="admin"] .foundationNote { min-width: 160px; padding: 12px 14px; border: 1px solid var(--admin-line); border-radius: 8px; background: var(--admin-surface); color: var(--admin-muted); font-size: 9px; letter-spacing: .1em; line-height: 1.7; text-align: left; }
+.app[data-role="admin"] .foundationNote strong { color: var(--admin-ink); }
+.app[data-role="admin"] .metricGrid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 24px; }
+.app[data-role="admin"] .metricGrid .metric { position: relative; min-height: 112px; gap: 7px; padding: 18px 20px; border: 1px solid var(--admin-line); border-radius: 10px; background: var(--admin-surface); box-shadow: none; }
+.app[data-role="admin"] .metricGrid .metric::before { position: absolute; inset: 0 auto 0 0; width: 3px; border-radius: 10px 0 0 10px; background: var(--admin-lime); content: ""; }
+.app[data-role="admin"] .metricGrid .metric span { color: var(--admin-muted); font-size: 10px; font-weight: 650; letter-spacing: .08em; text-transform: uppercase; }
+.app[data-role="admin"] .metricGrid .metric strong { color: var(--admin-ink); font-size: 27px; font-weight: 650; letter-spacing: -.04em; }
+.app[data-role="admin"] .metricGrid .metric small { color: var(--admin-ink-soft); font-size: 11px; }
+.app[data-role="admin"] .panel { border: 1px solid var(--admin-line); border-radius: 12px; background: var(--admin-surface); box-shadow: 0 6px 20px rgb(23 56 47 / 3%); }
+.app[data-role="admin"] .panelHead,
+.app[data-role="admin"] .sectionHead { border-bottom-color: var(--admin-line); }
+.app[data-role="admin"] .panel h2,
+.app[data-role="admin"] .sectionHead h2 { color: var(--admin-ink); font-size: 20px; font-weight: 600; letter-spacing: -.025em; }
+.app[data-role="admin"] .panel .eyebrow,
+.app[data-role="admin"] .sectionHead .eyebrow { color: var(--admin-orange); font-size: 10px; letter-spacing: .12em; }
+.app[data-role="admin"] .panel .mono { color: var(--admin-muted); font-size: 9px; }
+.app[data-role="admin"] .workspaceGrid { grid-template-columns: minmax(0, 1.45fr) minmax(280px, .75fr); gap: 12px; }
+.app[data-role="admin"] .queueRow { min-height: 64px; border-bottom-color: var(--admin-line); }
+.app[data-role="admin"] .queueRow:last-child { border-bottom: 0; }
+.app[data-role="admin"] .queueRow strong { color: var(--admin-ink); font-weight: 600; }
+.app[data-role="admin"] .queueRow small { color: var(--admin-muted); }
+.app[data-role="admin"] .badge { border-radius: 5px; font-size: 9px; letter-spacing: .05em; }
+.app[data-role="admin"] .quickActions a,
+.app[data-role="admin"] button.primaryAction,
+.app[data-role="admin"] .refreshButton { border-radius: 7px; background: var(--admin-ink); border-color: var(--admin-ink); box-shadow: none; }
+.app[data-role="admin"] .quickActions a:hover,
+.app[data-role="admin"] button.primaryAction:hover,
+.app[data-role="admin"] .refreshButton:hover { background: var(--admin-lime); border-color: var(--admin-lime); color: var(--admin-ink); transform: none; }
+@media (max-width: 1024px) { .app[data-role="admin"] .main { padding: 18px 24px 48px; } }
+@media (max-width: 700px) {
+  .app[data-role="admin"] .main { padding: 16px 16px 40px; }
+  .app[data-role="admin"] .main > .pageHeader { margin-top: 22px; }
+  .app[data-role="admin"] .main > .pageHeader h1 { font-size: 34px; }
+  .app[data-role="admin"] .foundationNote { margin-top: 16px; }
+  .app[data-role="admin"] .metricGrid { gap: 8px; }
+  .app[data-role="admin"] .metricGrid .metric { min-height: 100px; padding: 15px; }
+}

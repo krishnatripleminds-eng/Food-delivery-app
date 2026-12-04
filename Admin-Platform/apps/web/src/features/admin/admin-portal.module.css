@@ -2232,3 +2232,104 @@
   .healthToolbar { align-items: stretch; flex-direction: column; }
   .healthDependencyGrid { grid-template-columns: 1fr; }
 }
+
+/* Admin data surfaces: dense enough for operations, quiet enough to scan. */
+.panel :is(input, select, textarea),
+.approvalsPanel :is(input, select, textarea),
+.configurationPanel :is(input, select, textarea) {
+  min-height: 40px;
+  border: 1px solid #dfe4db;
+  border-radius: 7px;
+  background: #fffefa;
+  color: #17382f;
+  box-shadow: none;
+}
+
+.panel :is(input, select, textarea):focus,
+.approvalsPanel :is(input, select, textarea):focus,
+.configurationPanel :is(input, select, textarea):focus {
+  border-color: #789b43;
+  outline: 3px solid rgb(201 237 91 / 35%);
+}
+
+.tableWrap,
+.approvalTable,
+.managementTable,
+.categoryList {
+  border-color: #e1e5dc;
+  border-radius: 8px;
+  box-shadow: none;
+}
+
+.tableWrap table,
+.approvalTable,
+.managementTable {
+  font-size: 12px;
+}
+
+.tableWrap th,
+.approvalTable th,
+.managementTable th {
+  padding: 12px 14px;
+  background: #f2f4ed;
+  color: #74837b;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+.tableWrap td,
+.approvalTable td,
+.managementTable td {
+  padding: 13px 14px;
+  border-top-color: #edf0ea;
+  color: #49635a;
+}
+
+.tableWrap tbody tr:hover td,
+.approvalTable tbody tr:hover td,
+.managementTable tbody tr:hover td { background: #fbfcf7; }
+
+.statusBadge,
+.healthStatusOk,
+.healthStatusError,
+.releaseBadge {
+  border-radius: 5px;
+  font-size: 9px;
+  letter-spacing: .06em;
+}
+
+.filterBar,
+.financeFilters,
+.contentCreate {
+  border-color: #e1e5dc;
+  border-radius: 8px;
+  background: #f4f5ef;
+  box-shadow: none;
+}
+
+.approvalMetric,
+.releaseAppCard,
+.healthDependencyGrid article {
+  border-color: #e1e5dc;
+  border-radius: 10px;
+  background: #fffefa;
+  box-shadow: none;
+}
+
+.approvalMetric strong { color: #17382f; }
+.approvalMetric span,
+.approvalMetric small { color: #82918a; }
+
+.approvalTable button,
+.managementTable button,
+.ruleActions button,
+.offerSecondary {
+  border-radius: 7px;
+  box-shadow: none;
+}
+
+.errorState { border-radius: 8px; }
+.emptyState,
+.overviewState { border-radius: 8px; box-shadow: none; }
