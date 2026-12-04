@@ -1,0 +1,26 @@
+services:
+  - type: web
+    name: mealora-api
+    runtime: node
+    rootDir: Admin-Platform
+    plan: free
+    buildCommand: corepack enable && pnpm install --frozen-lockfile && pnpm --filter @food-delivery/contracts build && pnpm --filter @food-delivery/database generate && pnpm --filter @food-delivery/api build
+    startCommand: pnpm --filter @food-delivery/api start
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: API_HOST
+        value: 0.0.0.0
+      - key: REDIS_URL
+        value: disabled
+      - key: DATABASE_URL
+        sync: false
+      - key: CORS_ORIGINS
+        sync: false
+      - key: API_BASE_URL
+        sync: false
+      - key: WEB_BASE_URL
+        sync: false
+      - key: WEB_ORIGIN
+        sync: false

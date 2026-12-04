@@ -1,0 +1,1 @@
+ALTER TABLE "Restaurant" ADD COLUMN "deliveryRadiusKm" INTEGER NOT NULL DEFAULT 12;

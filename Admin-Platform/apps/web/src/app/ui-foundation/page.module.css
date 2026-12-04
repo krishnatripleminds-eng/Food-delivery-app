@@ -1,0 +1,714 @@
+.page {
+  --foundation-ink: #151515;
+  --foundation-paper: #f1f0eb;
+  --foundation-line: rgba(21, 21, 21, 0.16);
+  --foundation-muted: #77756f;
+  min-height: 100vh;
+  background: var(--foundation-paper);
+  color: var(--foundation-ink);
+  font-family: Arial, Helvetica, sans-serif;
+  overflow: hidden;
+}
+.page * {
+  box-sizing: border-box;
+}
+.page a {
+  color: inherit;
+  text-decoration: none;
+}
+.page button,
+.page input {
+  font: inherit;
+}
+.topbar {
+  align-items: center;
+  border-bottom: 1px solid var(--foundation-line);
+  display: flex;
+  justify-content: space-between;
+  min-height: 62px;
+  padding: 0 clamp(20px, 4vw, 62px);
+}
+.brand {
+  align-items: center;
+  display: inline-flex;
+  font-size: 11px;
+  font-weight: 800;
+  gap: 10px;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+}
+.brandMark {
+  align-items: center;
+  background: var(--foundation-ink);
+  color: var(--foundation-paper);
+  display: inline-grid;
+  font-size: 10px;
+  height: 29px;
+  justify-content: center;
+  letter-spacing: -0.05em;
+  width: 29px;
+}
+.topMeta {
+  align-items: center;
+  display: flex;
+  gap: 26px;
+}
+.mono,
+.heroNote,
+.sectionAside,
+.controlLabel,
+.cellType,
+.imageIndex,
+.offerStamp,
+.offerFoot {
+  font-family: "Courier New", monospace;
+  font-size: 10px;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+.status {
+  align-items: center;
+  border: 1px solid currentColor;
+  display: inline-flex;
+  font-family: "Courier New", monospace;
+  font-size: 9px;
+  gap: 7px;
+  letter-spacing: 0.08em;
+  padding: 5px 8px;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.statusDot {
+  background: currentColor;
+  border-radius: 50%;
+  height: 5px;
+  width: 5px;
+}
+.status--neutral {
+  color: #77756f;
+}
+.status--live {
+  color: #27704f;
+}
+.status--accent {
+  color: #b95236;
+}
+.menuButton,
+.primaryButton,
+.textLink,
+.cellLink,
+.darkButton {
+  align-items: center;
+  display: inline-flex;
+  gap: 10px;
+}
+.menuButton {
+  background: none;
+  border: 0;
+  color: var(--foundation-muted);
+  cursor: pointer;
+  font-family: "Courier New", monospace;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+}
+.menuButton svg,
+.primaryButton svg,
+.textLink svg,
+.cellLink svg,
+.darkButton svg {
+  height: 15px;
+  width: 15px;
+}
+.hero {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  min-height: calc(100vh - 62px);
+}
+.heroCopy {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: clamp(28px, 6vw, 88px) clamp(20px, 6vw, 100px) clamp(36px, 7vw, 100px)
+    clamp(20px, 6vw, 100px);
+}
+.kicker {
+  align-items: center;
+  display: flex;
+  font-family: "Courier New", monospace;
+  font-size: 10px;
+  gap: 14px;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+.kicker span:first-child {
+  color: #b95236;
+}
+.kicker span:last-child {
+  color: var(--foundation-muted);
+}
+.hero h1 {
+  font-size: clamp(4.5rem, 10vw, 10.2rem);
+  font-weight: 400;
+  letter-spacing: -0.09em;
+  line-height: 0.83;
+  margin: 16vh 0 22px;
+  max-width: 780px;
+}
+.hero h1 em,
+.trackingSection h2 em {
+  font-style: normal;
+  color: #b95236;
+}
+.heroIntro {
+  color: var(--foundation-muted);
+  font-size: clamp(17px, 1.7vw, 23px);
+  line-height: 1.28;
+  max-width: 390px;
+}
+.heroActions {
+  align-items: flex-end;
+  display: flex;
+  gap: 28px;
+  justify-content: space-between;
+}
+.primaryButton,
+.darkButton {
+  background: var(--foundation-ink);
+  color: var(--foundation-paper);
+  font-size: 12px;
+  font-weight: 700;
+  padding: 14px 17px;
+}
+.heroNote {
+  color: var(--foundation-muted);
+  line-height: 1.5;
+  max-width: 150px;
+}
+.heroVisual {
+  min-height: 600px;
+  overflow: hidden;
+  position: relative;
+}
+.heroVisual::after {
+  background: linear-gradient(180deg, transparent 60%, rgba(0, 0, 0, 0.6));
+  content: "";
+  inset: 0;
+  pointer-events: none;
+  position: absolute;
+}
+.heroVisual img {
+  filter: saturate(0.9);
+}
+.heroOverlay {
+  bottom: 32px;
+  color: #fff;
+  display: grid;
+  gap: 8px;
+  left: 32px;
+  position: absolute;
+  z-index: 1;
+}
+.heroOverlay span {
+  font:
+    10px "Courier New",
+    monospace;
+  letter-spacing: 0.1em;
+}
+.heroOverlay strong {
+  font-size: clamp(24px, 3vw, 46px);
+  font-weight: 400;
+  letter-spacing: -0.05em;
+}
+.controlBand {
+  align-items: center;
+  border-bottom: 1px solid var(--foundation-line);
+  border-top: 1px solid var(--foundation-line);
+  display: grid;
+  gap: 24px;
+  grid-template-columns: 1fr 1.5fr auto;
+  padding: 15px clamp(20px, 4vw, 62px);
+}
+.controlGroup {
+  display: grid;
+  gap: 4px;
+}
+.controlLabel {
+  color: var(--foundation-muted);
+}
+.locationButton {
+  align-items: center;
+  background: none;
+  border: 0;
+  display: flex;
+  font-size: 13px;
+  gap: 8px;
+  padding: 0;
+  text-align: left;
+}
+.locationButton svg,
+.searchControl svg {
+  height: 16px;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  width: 16px;
+}
+.chevron {
+  color: var(--foundation-muted);
+  margin-left: auto;
+}
+.searchControl {
+  align-items: center;
+  background: #e8e7e2;
+  display: flex;
+  gap: 10px;
+  padding: 12px 15px;
+}
+.searchControl input {
+  background: none;
+  border: 0;
+  color: var(--foundation-ink);
+  min-width: 0;
+  outline: 0;
+  width: 100%;
+}
+.dietToggle {
+  border: 1px solid var(--foundation-line);
+  display: flex;
+  margin: 0;
+  min-width: 0;
+  padding: 3px;
+}
+.dietToggle button {
+  background: transparent;
+  border: 0;
+  color: var(--foundation-muted);
+  cursor: pointer;
+  font:
+    10px "Courier New",
+    monospace;
+  letter-spacing: 0.06em;
+  padding: 9px 11px;
+}
+.dietToggle button[aria-pressed="true"] {
+  background: var(--foundation-ink);
+  color: var(--foundation-paper);
+}
+.section {
+  padding: clamp(62px, 9vw, 132px) clamp(20px, 4vw, 62px);
+}
+.sectionHeader {
+  align-items: flex-end;
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 38px;
+}
+.section h2,
+.splitSection h2,
+.trackingSection h2 {
+  font-size: clamp(2.5rem, 5.5vw, 6rem);
+  font-weight: 400;
+  letter-spacing: -0.08em;
+  line-height: 0.9;
+  margin: 20px 0 0;
+}
+.sectionAside {
+  color: var(--foundation-muted);
+}
+.merchantGrid,
+.foodGrid {
+  display: grid;
+  gap: 13px;
+  grid-template-columns: repeat(3, 1fr);
+}
+.merchantCell,
+.foodCell {
+  border: 1px solid var(--foundation-line);
+  min-width: 0;
+}
+.imageFrame,
+.foodImage {
+  aspect-ratio: 1.3;
+  overflow: hidden;
+  position: relative;
+}
+.imageFrame img,
+.foodImage img {
+  transition: transform 400ms ease;
+}
+.merchantCell:hover .imageFrame img,
+.foodCell:hover .foodImage img {
+  transform: scale(1.04);
+}
+.imageFrame::after,
+.foodImage::after {
+  background: linear-gradient(180deg, transparent 55%, rgba(0, 0, 0, 0.28));
+  content: "";
+  inset: 0;
+  pointer-events: none;
+  position: absolute;
+}
+.imageIndex {
+  color: #fff;
+  left: 13px;
+  position: absolute;
+  top: 13px;
+  z-index: 1;
+}
+.cellBody {
+  padding: 17px;
+}
+.cellTop,
+.cellTop > .status,
+.foodInfo,
+.orderTop {
+  align-items: center;
+  display: flex;
+  justify-content: space-between;
+}
+.cellType {
+  color: var(--foundation-muted);
+}
+.cellBody h3,
+.foodInfo h3 {
+  font-size: 21px;
+  font-weight: 400;
+  letter-spacing: -0.05em;
+  margin: 30px 0 7px;
+}
+.cellBody p,
+.foodInfo p {
+  color: var(--foundation-muted);
+  font-size: 12px;
+  margin: 0;
+}
+.dotSep {
+  color: #b95236;
+  margin: 0 4px;
+}
+.cellLink {
+  color: #b95236;
+  font-family: "Courier New", monospace;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  margin-top: 28px;
+  text-transform: uppercase;
+}
+.sectionDark {
+  background: #171717;
+  color: #f1f0eb;
+}
+.sectionDark .sectionAside,
+.sectionDark .kicker span:last-child,
+.sectionDark .foodInfo p {
+  color: #99968e;
+}
+.foodGrid {
+  grid-template-columns: repeat(3, 1fr);
+}
+.foodCell {
+  border-color: rgba(241, 240, 235, 0.22);
+}
+.foodImage {
+  aspect-ratio: 1.15;
+}
+.foodInfo {
+  align-items: flex-start;
+  padding: 15px;
+}
+.foodInfo h3 {
+  font-size: 18px;
+  margin: 0 0 7px;
+}
+.foodInfo strong {
+  color: #f1f0eb;
+  font-size: 16px;
+  font-weight: 400;
+  white-space: nowrap;
+}
+.vegMark,
+.nonVegMark {
+  bottom: 12px;
+  color: #fff;
+  font:
+    9px "Courier New",
+    monospace;
+  letter-spacing: 0.09em;
+  padding: 5px 7px;
+  position: absolute;
+  right: 12px;
+  z-index: 1;
+}
+.vegMark {
+  background: #27704f;
+}
+.nonVegMark {
+  background: #b95236;
+}
+.empty {
+  color: #aaa;
+  font-family: "Courier New", monospace;
+  font-size: 12px;
+}
+.splitSection {
+  border-bottom: 1px solid var(--foundation-line);
+  display: grid;
+  gap: 8vw;
+  grid-template-columns: 1.2fr 0.8fr;
+  padding: clamp(64px, 9vw, 130px) clamp(20px, 8vw, 130px);
+}
+.splitSection p {
+  color: var(--foundation-muted);
+  font-size: 17px;
+  line-height: 1.35;
+  margin: 28px 0;
+  max-width: 400px;
+}
+.textLink {
+  color: #b95236;
+  font:
+    11px "Courier New",
+    monospace;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.offerCell {
+  align-items: flex-start;
+  background: #c95b3e;
+  color: #171717;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 330px;
+  padding: 22px;
+  transform: rotate(2deg);
+}
+.offerCell strong {
+  font-size: clamp(4rem, 7vw, 7.8rem);
+  font-weight: 400;
+  letter-spacing: -0.1em;
+  line-height: 0.78;
+}
+.offerFoot {
+  border-top: 1px solid rgba(23, 23, 23, 0.4);
+  padding-top: 12px;
+  width: 100%;
+}
+.trackingSection {
+  align-items: end;
+  background: #dddcd5;
+  display: grid;
+  gap: 8vw;
+  grid-template-columns: 1fr 1fr;
+  padding: clamp(64px, 9vw, 130px) clamp(20px, 8vw, 130px);
+}
+.trackingSection h2 {
+  margin-bottom: 0;
+}
+.orderCard {
+  background: #171717;
+  color: #f1f0eb;
+  padding: 22px;
+}
+.orderTop {
+  font:
+    10px "Courier New",
+    monospace;
+  letter-spacing: 0.06em;
+}
+.orderCard .status {
+  color: #8fc6a4;
+}
+.progress {
+  display: grid;
+  gap: 5px;
+  grid-template-columns: repeat(4, 1fr);
+  margin: 64px 0 10px;
+}
+.progress span {
+  background: #555;
+  height: 3px;
+}
+.progress .progressDone {
+  background: #8fc6a4;
+}
+.progress .progressLive {
+  background: #c95b3e;
+}
+.orderSteps {
+  color: #99968e;
+  display: flex;
+  font:
+    9px "Courier New",
+    monospace;
+  justify-content: space-between;
+  letter-spacing: 0.04em;
+}
+.orderSteps strong {
+  color: #c95b3e;
+  font-weight: 400;
+}
+.orderCard p {
+  font-size: 19px;
+  letter-spacing: -0.04em;
+  margin: 32px 0 20px;
+}
+.darkButton {
+  background: #f1f0eb;
+  color: #171717;
+}
+.footer {
+  align-items: center;
+  background: #171717;
+  color: #f1f0eb;
+  display: flex;
+  justify-content: space-between;
+  padding: 18px clamp(20px, 4vw, 62px);
+}
+.footer .mono {
+  color: #99968e;
+}
+.srOnly {
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  position: absolute;
+  width: 1px;
+  clip: rect(0, 0, 0, 0);
+}
+@media (max-width: 850px) {
+  .hero {
+    grid-template-columns: 1fr;
+  }
+  .heroCopy {
+    min-height: 620px;
+  }
+  .hero h1 {
+    margin-top: 20vh;
+  }
+  .heroVisual {
+    min-height: 52vh;
+  }
+  .controlBand {
+    grid-template-columns: 1fr 1fr;
+  }
+  .searchControl {
+    grid-column: 1 / -1;
+    grid-row: 1;
+  }
+  .merchantGrid,
+  .foodGrid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .merchantCell:last-child,
+  .foodCell:last-child {
+    display: none;
+  }
+  .splitSection,
+  .trackingSection {
+    grid-template-columns: 1fr;
+  }
+  .offerCell {
+    min-height: 260px;
+    max-width: 500px;
+  }
+  .footer {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 15px;
+  }
+}
+@media (max-width: 560px) {
+  .topMeta {
+    display: none;
+  }
+  .topbar {
+    min-height: 56px;
+  }
+  .heroCopy {
+    min-height: 570px;
+    padding: 30px 20px 42px;
+  }
+  .hero h1 {
+    font-size: clamp(4rem, 20vw, 6rem);
+    margin-top: 17vh;
+  }
+  .heroIntro {
+    font-size: 17px;
+  }
+  .heroActions {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 18px;
+  }
+  .heroVisual {
+    min-height: 58vh;
+  }
+  .controlBand {
+    align-items: stretch;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 14px 20px;
+  }
+  .locationButton {
+    width: 100%;
+  }
+  .dietToggle {
+    align-self: flex-start;
+  }
+  .section,
+  .splitSection,
+  .trackingSection {
+    padding: 68px 20px;
+  }
+  .sectionHeader {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 19px;
+  }
+  .section h2,
+  .splitSection h2,
+  .trackingSection h2 {
+    font-size: clamp(2.7rem, 13vw, 4.3rem);
+  }
+  .merchantGrid,
+  .foodGrid {
+    display: flex;
+    gap: 12px;
+    overflow: auto;
+    padding-bottom: 4px;
+    scroll-snap-type: x mandatory;
+  }
+  .merchantCell,
+  .foodCell {
+    flex: 0 0 84vw;
+    scroll-snap-align: start;
+  }
+  .merchantCell:last-child,
+  .foodCell:last-child {
+    display: block;
+  }
+  .imageFrame {
+    aspect-ratio: 1.2;
+  }
+  .orderSteps {
+    font-size: 8px;
+  }
+  .footer {
+    padding: 20px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .page *,
+  .page *::before,
+  .page *::after {
+    scroll-behavior: auto;
+    transition-duration: 0.01ms;
+    animation-duration: 0.01ms;
+    animation-iteration-count: 1;
+  }
+  .merchantCell:hover .imageFrame img,
+  .foodCell:hover .foodImage img {
+    transform: none;
+  }
+}

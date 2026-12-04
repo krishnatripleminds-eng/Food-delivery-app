@@ -1,0 +1,8 @@
+nodeLinker: hoisted
+virtualStoreDir: .p
+allowBuilds:
+  '@firebase/util': true
+  protobufjs: true
+minimumReleaseAgeExclude:
+  - '@expo/env@2.5.4'
+  - expo-updates@58.0.21

@@ -1,0 +1,5 @@
+{
+  "installCommand": "corepack enable && pnpm install --frozen-lockfile",
+  "buildCommand": "pnpm --filter @food-delivery/contracts build && pnpm --filter @food-delivery/web build",
+  "framework": "nextjs"
+}

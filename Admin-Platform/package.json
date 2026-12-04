@@ -1,0 +1,48 @@
+{
+  "name": "food-delivery-platform",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Phase 0 environment for the Food Delivery Application web platform and reusable API.",
+  "packageManager": "pnpm@11.19.0",
+  "engines": {
+    "node": ">=24.15.0 <25",
+    "pnpm": ">=11.0.0 <12"
+  },
+  "scripts": {
+    "start": "pnpm --dir apps/mobile start -- --dev-client --host lan --port 8083",
+    "start:mobile": "pnpm --dir apps/mobile start -- --dev-client --host lan --port 8083",
+    "android:mobile": "pnpm --dir apps/mobile android",
+    "dev": "pnpm --parallel --filter @food-delivery/web --filter @food-delivery/api dev",
+    "dev:web": "pnpm --filter @food-delivery/web dev",
+    "dev:api": "pnpm --filter @food-delivery/api dev",
+    "build": "pnpm -r --if-present build",
+    "check": "biome check .",
+    "check:fix": "biome check --write .",
+    "typecheck": "pnpm -r --if-present typecheck",
+    "test": "pnpm -r --if-present test",
+    "db:generate": "pnpm --filter @food-delivery/database generate",
+    "db:validate": "pnpm --filter @food-delivery/database validate",
+    "db:migrate:dev": "pnpm --filter @food-delivery/database migrate:dev",
+    "db:migrate:deploy": "pnpm --filter @food-delivery/database migrate:deploy",
+    "verify": "pnpm check && pnpm typecheck && pnpm test && pnpm db:validate && pnpm build",
+    "audit:dependencies": "pnpm audit --audit-level high"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.5.14",
+    "typescript": "~6.0.3"
+  },
+  "dependencies": {
+    "@react-native-async-storage/async-storage": "3.1.1",
+    "expo": "~58.0.21",
+    "expo-auth-session": "~58.0.15",
+    "expo-crypto": "~58.0.7",
+    "expo-dev-client": "~58.0.17",
+    "expo-location": "~58.0.19",
+    "expo-router": "~58.0.27",
+    "expo-status-bar": "~58.0.3",
+    "expo-web-browser": "~58.0.7",
+    "firebase": "12.5.0",
+    "react": "19.3.0",
+    "react-native": "0.88.0"
+  }
+}

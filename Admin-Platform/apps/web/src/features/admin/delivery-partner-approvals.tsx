@@ -1,0 +1,14 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+import { deliveryOnboardingApiService, type DeliveryApplication } from "@/services/delivery-onboarding-api-service";
+import { useAuthSession } from "@/state/auth-session";
+
+export function DeliveryPartnerApprovals() {
+  const session = useAuthSession(); const [items, setItems] = useState<DeliveryApplication[]>([]); const [message, setMessage] = useState("Loading applications…");
+  const load = useCallback(async () => { try { setItems(await deliveryOnboardingApiService.listForAdmin()); setMessage(""); } catch (error) { setMessage(error instanceof Error ? error.message : "Unable to load delivery-partner applications."); } }, []);
+  useEffect(() => { if (session.role === "ADMIN") void load(); }, [load, session.role]);
+  async function review(item: DeliveryApplication, decision: "APPROVED" | "REJECTED" | "SUSPENDED") { const reason = decision === "APPROVED" ? undefined : window.prompt(`Reason for ${decision.toLowerCase()}`)?.trim(); if (decision !== "APPROVED" && !reason) return; try { const updated = await deliveryOnboardingApiService.review(item.id, decision, reason); setItems((current) => current.map((value) => value.id === item.id ? updated : value)); } catch (error) { setMessage(error instanceof Error ? error.message : "Review failed."); } }
+  if (session.role !== "ADMIN") return <main className="preferences-page"><p className="preferences-loading">Platform Admin access is required.</p></main>;
+  return <main className="preferences-page"><section className="preferences-panel" style={{ maxWidth: 1100, margin: "0 auto" }}><p className="eyebrow">PLATFORM ADMIN / DELIVERY PARTNERS</p><h1>Delivery partner approvals</h1><p className="preferences-footnote">Approve a completed application before the driver can receive delivery orders.</p>{message ? <p className="auth-error">{message}</p> : null}<div className="history-list">{items.map((item) => <article className="history-row" key={item.id}><div><strong>{item.fullName}</strong><span>{item.email} · {item.phone} · {item.city}</span><small>{item.vehicleType} · {item.vehicleNumber} · Licence {item.licenceNumber}</small></div><div><strong>{item.approvalStatus}</strong>{item.approvalStatus === "SUBMITTED" ? <p><button className="button button--primary" onClick={() => void review(item, "APPROVED")} type="button">Approve</button><button className="text-button" onClick={() => void review(item, "REJECTED")} type="button">Reject</button></p> : item.approvalStatus === "APPROVED" ? <p><button className="text-button" onClick={() => void review(item, "SUSPENDED")} type="button">Suspend</button></p> : null}</div></article>)}</div>{!items.length ? <p className="preferences-footnote">No delivery-partner applications submitted yet.</p> : null}</section></main>;
+}

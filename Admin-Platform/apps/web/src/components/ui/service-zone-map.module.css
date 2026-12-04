@@ -1,0 +1,194 @@
+.service-zone-map {
+  position: relative;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid var(--border-default);
+  background: var(--bg-surface);
+}
+
+.service-zone-map__canvas {
+  width: 100%;
+  height: 100%;
+}
+
+.service-zone-map__state {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  padding: 24px;
+  text-align: center;
+  z-index: 10;
+}
+
+.service-zone-map__state strong {
+  color: var(--text-primary);
+  font-size: 16px;
+}
+
+.service-zone-map__state span {
+  font-size: 13px;
+  max-width: 320px;
+  line-height: 1.5;
+}
+
+.service-zone-map__legend {
+  position: absolute;
+  bottom: 12px;
+  left: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 10px 12px;
+  background: rgba(255, 255, 255, 0.95);
+  border-radius: 8px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+  z-index: 20;
+  font-size: 12px;
+  color: var(--text-primary);
+}
+
+.service-zone-map__legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.service-zone-map__legend-swatch {
+  width: 16px;
+  height: 16px;
+  border-radius: 3px;
+  border: 1px solid;
+}
+
+.service-zone-map__legend-item--active .service-zone-map__legend-swatch {
+  background: rgba(33, 134, 83, 0.25);
+  border-color: #218653;
+}
+
+.service-zone-map__legend-item--inactive .service-zone-map__legend-swatch {
+  background: rgba(124, 134, 125, 0.15);
+  border-color: #7C867D;
+}
+
+.service-zone-map__legend-item--selected .service-zone-map__legend-swatch {
+  background: rgba(242, 140, 69, 0.35);
+  border-color: #F28C45;
+}
+
+.service-zone-map__legend-item--editing .service-zone-map__legend-swatch {
+  background: rgba(36, 94, 199, 0.25);
+  border-color: #245EC7;
+  background-image: repeating-linear-gradient(45deg, transparent, transparent 4px, rgba(36, 94, 199, 0.15) 4px, rgba(36, 94, 199, 0.15) 8px);
+}
+
+.service-zone-map__recenter {
+  position: absolute;
+  bottom: 12px;
+  right: 12px;
+  padding: 8px 12px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-default);
+  border-radius: 6px;
+  color: var(--text-primary);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  z-index: 20;
+  transition: all 160ms ease;
+}
+
+.service-zone-map__recenter:hover {
+  background: var(--bg-tertiary);
+  border-color: var(--brand-primary);
+  color: var(--brand-primary);
+}
+
+.service-zone-map__attribution {
+  position: absolute;
+  bottom: 4px;
+  left: 50%;
+  transform: translateX(-50%);
+  color: var(--text-muted);
+  font-size: 10px;
+  z-index: 20;
+}
+
+.service-zone-map__marker {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  cursor: pointer;
+  user-select: none;
+  transition: transform 160ms ease;
+}
+
+.service-zone-map__marker:hover {
+  transform: scale(1.1);
+}
+
+.service-zone-map__marker:focus-visible {
+  outline: 2px solid var(--brand-primary);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.service-zone-map__marker--selected .service-zone-map__marker-dot {
+  background: #F28C45;
+  box-shadow: 0 0 0 3px rgba(242, 140, 69, 0.4);
+}
+
+.service-zone-map__marker--inactive .service-zone-map__marker-dot {
+  background: #7C867D;
+}
+
+.service-zone-map__marker--demo .service-zone-map__marker-dot {
+  background: #F28C45;
+  border-style: dashed;
+}
+
+.service-zone-map__marker--demo .service-zone-map__marker-label {
+  background: #7a3f16;
+}
+
+.service-zone-map__marker-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #218653;
+  border: 3px solid #fff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+  flex-shrink: 0;
+}
+
+.service-zone-map__marker-label {
+  margin-top: 4px;
+  padding: 2px 6px;
+  background: rgba(0, 0, 0, 0.7);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 600;
+  border-radius: 3px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+@media (max-width: 680px) {
+  .service-zone-map__legend {
+    font-size: 11px;
+    gap: 8px;
+    padding: 8px 10px;
+  }
+
+  .service-zone-map__legend-swatch {
+    width: 12px;
+    height: 12px;
+  }
+}

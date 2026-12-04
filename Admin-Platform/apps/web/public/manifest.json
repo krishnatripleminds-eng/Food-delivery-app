@@ -1,0 +1,17 @@
+{
+  "name": "Mealora",
+  "short_name": "Mealora",
+  "description": "Discover nearby restaurants and order food with Mealora.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#06110d",
+  "theme_color": "#06110d",
+  "icons": [
+    {
+      "src": "/mealora-logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

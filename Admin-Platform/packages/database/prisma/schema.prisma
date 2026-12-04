@@ -1,0 +1,933 @@
+generator client {
+  provider     = "prisma-client"
+  output       = "../generated/client"
+  moduleFormat = "esm"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum UserRole {
+  CUSTOMER
+  MERCHANT
+  WORKER
+  DELIVERY_PARTNER
+  ADMIN
+}
+
+enum UserStatus {
+  ACTIVE
+  SUSPENDED
+  DISABLED
+  PENDING
+}
+
+enum AddressSource {
+  CURRENT_LOCATION
+  SEARCH
+  MANUAL
+}
+
+enum RestaurantBusinessType {
+  RESTAURANT
+  HOTEL
+}
+
+enum RestaurantApprovalStatus {
+  DRAFT
+  SUBMITTED
+  UNDER_REVIEW
+  APPROVED
+  REJECTED
+  SUSPENDED
+}
+
+enum RestaurantPublicationStatus {
+  UNPUBLISHED
+  PUBLISHED
+  UNPUBLISHED_BY_PARTNER
+  UNPUBLISHED_BY_PLATFORM
+}
+
+enum RestaurantOperationalStatus {
+  OPEN
+  CLOSED
+  PAUSED
+  TEMPORARILY_UNAVAILABLE
+}
+
+enum MenuPublicationStatus {
+  DRAFT
+  PUBLISHED
+}
+
+enum MenuItemAvailability {
+  AVAILABLE
+  UNAVAILABLE
+}
+
+enum DietaryType {
+  VEG
+  NON_VEG
+  VEGAN
+  EGG
+  OTHER
+  ALCOHOLIC
+  NON_ALCOHOLIC
+}
+
+enum RestaurantOrderStatus {
+  PLACED
+  ACCEPTED
+  PREPARING
+  READY_FOR_PICKUP
+  ASSIGNED
+  PICKED_UP
+  OUT_FOR_DELIVERY
+  DELIVERED
+  REJECTED
+  CANCELLED
+}
+
+enum DeliveryAssignmentStatus {
+  AVAILABLE
+  ASSIGNED
+  PICKED_UP
+  OUT_FOR_DELIVERY
+  DELIVERED
+}
+
+enum DeliveryPartnerApprovalStatus {
+  DRAFT
+  SUBMITTED
+  APPROVED
+  REJECTED
+  SUSPENDED
+}
+
+enum OrderPaymentState {
+  CREATED
+  PENDING
+  AUTHORIZED
+  CAPTURED
+  FAILED
+  CANCELLED
+  REFUNDED
+  NOT_REQUIRED
+}
+
+enum PaymentStatus {
+  CREATED
+  PENDING
+  AUTHORIZED
+  CAPTURED
+  FAILED
+  CANCELLED
+  REFUNDED
+}
+
+enum CodCollectionStatus {
+  PENDING
+  COLLECTED
+  DISPUTED
+  WAIVED
+}
+
+enum SettlementBatchStatus {
+  DRAFT
+  APPROVED
+  PAID
+  VOID
+}
+
+model User {
+  id                 String           @id @default(uuid()) @db.Uuid
+  firebaseUid        String           @unique
+  role               UserRole         @default(CUSTOMER)
+  status             UserStatus       @default(ACTIVE)
+  email              String?
+  phone              String?
+  displayName        String?
+  foodPreference     String?
+  foodInterests      String[]         @default([])
+  preferencesCompleted Boolean        @default(false)
+  createdAt          DateTime         @default(now())
+  updatedAt          DateTime         @updatedAt
+  deliveryAddresses  DeliveryAddress[]
+  merchantAccount    Merchant?
+  partnerAuditEvents PartnerAuditEvent[] @relation("PartnerAuditActor")
+  reviewedPartnerAuditEvents PartnerAuditEvent[] @relation("PartnerAuditReviewer")
+  customerOrders     Order[]             @relation("CustomerOrders")
+  orderStatusEvents  OrderStatusEvent[]  @relation("OrderStatusActor")
+  deliveryAssignments DeliveryAssignment[] @relation("DeliveryAssignmentPartner")
+  deliveryRejections  DeliveryAssignmentRejection[]
+  deliveryEvents      DeliveryAssignmentEvent[] @relation("DeliveryAssignmentEventActor")
+  deliveryPartnerApplication DeliveryPartnerApplication?
+  deliveryPresence     DeliveryPartnerPresence?
+  paymentAttempts     Payment[]                  @relation("CustomerPayments")
+  paymentAuditEvents  PaymentAuditEvent[]        @relation("PaymentAuditActor")
+  customerReviews     OrderReview[]              @relation("ReviewCustomer")
+  deliveryReviews     OrderReview[]              @relation("ReviewDeliveryPartner")
+  partyReviewsAuthored OrderPartyReview[]        @relation("PartyReviewAuthor")
+  partyReviewsReceived OrderPartyReview[]        @relation("PartyReviewSubject")
+  itemReviews         OrderItemReview[]          @relation("ReviewItemCustomer")
+  platformConfigChanges PlatformConfiguration[] @relation("PlatformConfigActor")
+  platformAuditEvents PlatformAuditEvent[] @relation("PlatformAuditActor")
+  codCollectionsRecorded CodCollection[] @relation("CodCollectionRecorder")
+  settlementBatchesCreated SettlementBatch[] @relation("SettlementBatchCreator")
+  settlementBatchesApproved SettlementBatch[] @relation("SettlementBatchApprover")
+  supportTickets       SupportTicket[]       @relation("SupportTicketCustomer")
+}
+
+model DeliveryPartnerApplication {
+  id               String                        @id @default(uuid()) @db.Uuid
+  userId           String                        @unique @db.Uuid
+  fullName         String
+  phone            String
+  city             String
+  vehicleType      String
+  vehicleNumber    String
+  licenceNumber    String
+  emergencyContact String
+  bankAccountName  String
+  bankAccountNumber String
+  bankIfsc         String
+  bankName         String
+  approvalStatus   DeliveryPartnerApprovalStatus @default(DRAFT)
+  isOnline         Boolean                       @default(false)
+  lastSeenAt       DateTime?
+  submittedAt      DateTime?
+  reviewedAt       DateTime?
+  reviewedByUserId String?                       @db.Uuid
+  rejectionReason String?
+  createdAt        DateTime                      @default(now())
+  updatedAt        DateTime                      @updatedAt
+  user             User                          @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([approvalStatus, submittedAt])
+}
+
+model PlatformConfiguration {
+  id                String   @id @default(uuid()) @db.Uuid
+  platformName      String   @default("Mealora")
+  defaultCurrency   String   @default("INR")
+  serviceRadiusKm   Int      @default(12)
+  discoveryEnabled  Boolean  @default(true)
+  customerCancellationWindowMinutes Int @default(10)
+  customerPreparationCancellationWindowMinutes Int @default(2)
+  updatedByUserId   String?  @db.Uuid
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+  updatedBy         User?    @relation("PlatformConfigActor", fields: [updatedByUserId], references: [id], onDelete: SetNull)
+}
+
+model PlatformCategory {
+  id           String   @id @default(uuid()) @db.Uuid
+  name         String
+  classification String
+  description  String?
+  active       Boolean  @default(true)
+  displayOrder Int      @default(0)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@unique([name, classification])
+  @@index([active, displayOrder])
+}
+
+model ServiceZone {
+  id           String   @id @default(uuid()) @db.Uuid
+  name         String   @unique
+  city         String
+  latitude     Decimal? @db.Decimal(9, 6)
+  longitude    Decimal? @db.Decimal(9, 6)
+  radiusKm     Int
+  active       Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model PlatformOffer {
+  id             String   @id @default(uuid()) @db.Uuid
+  title          String
+  description    String?
+  discountMinor  Int?
+  discountPercent Int?
+  startsAt       DateTime
+  endsAt         DateTime
+  active         Boolean  @default(false)
+  published      Boolean  @default(false)
+  displayPriority Int     @default(0)
+  bannerText     String?
+  couponCode     String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@index([active, startsAt, endsAt])
+}
+
+model PlatformContentItem {
+  id            String   @id @default(uuid()) @db.Uuid
+  kind          String
+  sectionKey    String?
+  title         String?
+  label         String?
+  body          String?
+  destination   String?
+  displayOrder  Int      @default(0)
+  visible       Boolean  @default(true)
+  published     Boolean  @default(false)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  @@index([kind, published, displayOrder])
+}
+
+model PlatformFeeRule {
+  id            String   @id @default(uuid()) @db.Uuid
+  name          String
+  kind          String
+  amountMinor   Int?
+  rateBasisPoints Int?
+  applicability String   @default("ALL")
+  startsAt      DateTime
+  endsAt        DateTime?
+  priority      Int      @default(0)
+  active        Boolean  @default(false)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  @@index([active, startsAt, endsAt, priority])
+}
+
+model PlatformTaxRule {
+  id            String   @id @default(uuid()) @db.Uuid
+  name          String
+  kind          String
+  rateBasisPoints Int?
+  amountMinor   Int?
+  applicability String   @default("SUBTOTAL_AFTER_DISCOUNT")
+  startsAt      DateTime
+  endsAt        DateTime?
+  priority      Int      @default(0)
+  active        Boolean  @default(false)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  @@index([active, startsAt, endsAt, priority])
+}
+
+model PlatformAuditEvent {
+  id         String   @id @default(uuid()) @db.Uuid
+  actorUserId String  @db.Uuid
+  eventType  String
+  entityType String
+  entityId   String
+  changes    Json?
+  createdAt  DateTime @default(now())
+  actor      User     @relation("PlatformAuditActor", fields: [actorUserId], references: [id], onDelete: Restrict)
+  @@index([entityType, entityId, createdAt])
+  @@index([actorUserId, createdAt])
+}
+
+model DeliveryPartnerPresence {
+  id          String   @id @default(uuid()) @db.Uuid
+  userId      String   @unique @db.Uuid
+  latitude    Decimal  @db.Decimal(9, 6)
+  longitude   Decimal  @db.Decimal(9, 6)
+  accuracy    Decimal  @db.Decimal(10, 2)
+  heading     Decimal? @db.Decimal(6, 2)
+  speed       Decimal? @db.Decimal(8, 2)
+  recordedAt  DateTime
+  receivedAt  DateTime @default(now())
+  requestId   String   @unique
+  updatedAt   DateTime @updatedAt
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([recordedAt])
+}
+
+model DeliveryAddress {
+  id              String        @id @default(uuid()) @db.Uuid
+  userId          String        @db.Uuid
+  label           String
+  recipientName   String
+  phone           String
+  addressLine1    String
+  addressLine2    String?
+  landmark        String?
+  locality        String?
+  city            String
+  district        String?
+  state           String
+  postalCode      String
+  countryCode     String        @default("IN")
+  latitude        Decimal?      @db.Decimal(9, 6)
+  longitude       Decimal?      @db.Decimal(9, 6)
+  googlePlaceId   String?
+  source          AddressSource
+  isDefault       Boolean       @default(false)
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+  user            User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, isDefault])
+}
+
+model Merchant {
+  id          String       @id @default(uuid()) @db.Uuid
+  userId      String       @unique @db.Uuid
+  displayName String?
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+  user        User         @relation(fields: [userId], references: [id], onDelete: Restrict)
+  restaurants Restaurant[]
+}
+
+model Restaurant {
+  id                String                      @id @default(uuid()) @db.Uuid
+  merchantId        String                      @db.Uuid
+  businessType      RestaurantBusinessType
+  displayName       String
+  description       String?
+  slug              String                      @unique
+  logoUrl           String?
+  coverImageUrl     String?
+  cuisines          String[]                    @default([])
+  publicPhone       String?
+  businessHours     Json?
+  minimumOrderMinor Int                         @default(0)
+  deliveryEtaMin    Int?
+  deliveryEtaMax    Int?
+  deliveryRadiusKm  Int                         @default(12)
+  deliveryFeeMinor  Int                         @default(0)
+  approvalStatus    RestaurantApprovalStatus    @default(DRAFT)
+  publicationStatus RestaurantPublicationStatus @default(UNPUBLISHED)
+  operationalStatus RestaurantOperationalStatus @default(CLOSED)
+  createdAt         DateTime                    @default(now())
+  updatedAt         DateTime                    @updatedAt
+  merchant          Merchant                    @relation(fields: [merchantId], references: [id], onDelete: Restrict)
+  locations         RestaurantLocation[]
+  menu              Menu?
+  auditEvents        PartnerAuditEvent[]
+  orders             Order[]
+  reviews            OrderReview[]
+  ledgerLines        AccountingJournalLine[]
+  settlementBatches  SettlementBatch[]
+
+  @@index([merchantId])
+  @@index([approvalStatus, publicationStatus])
+}
+
+model RestaurantLocation {
+  id             String     @id @default(uuid()) @db.Uuid
+  restaurantId   String     @db.Uuid
+  label          String?
+  addressLine1   String
+  addressLine2   String?
+  locality       String?
+  city           String
+  region         String
+  postalCode     String
+  countryCode    String
+  latitude       Decimal?   @db.Decimal(9, 6)
+  longitude      Decimal?   @db.Decimal(9, 6)
+  placeId        String?
+  isPrimary      Boolean    @default(false)
+  createdAt      DateTime   @default(now())
+  updatedAt      DateTime   @updatedAt
+  restaurant     Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+
+  @@index([restaurantId, isPrimary])
+  @@index([city, region, countryCode])
+}
+
+model Menu {
+  id           String         @id @default(uuid()) @db.Uuid
+  restaurantId String         @unique @db.Uuid
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+  restaurant   Restaurant     @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  categories   MenuCategory[]
+}
+
+model MenuCategory {
+  id                String                @id @default(uuid()) @db.Uuid
+  menuId            String                @db.Uuid
+  name              String
+  description       String?
+  displayOrder      Int                   @default(0)
+  publicationStatus MenuPublicationStatus @default(DRAFT)
+  createdAt         DateTime              @default(now())
+  updatedAt         DateTime              @updatedAt
+  menu              Menu                  @relation(fields: [menuId], references: [id], onDelete: Cascade)
+  items             MenuItem[]
+
+  @@index([menuId, displayOrder])
+}
+
+model MenuItem {
+  id                   String                @id @default(uuid()) @db.Uuid
+  categoryId           String                @db.Uuid
+  name                 String
+  description          String?
+  imageUrl             String?
+  priceMinor           Int
+  currency             String                @default("INR")
+  dietaryType          DietaryType
+  servingUnit          String                @default("PLATE")
+  customizationOptions Json?
+  availability         MenuItemAvailability  @default(AVAILABLE)
+  publicationStatus    MenuPublicationStatus @default(DRAFT)
+  displayOrder         Int                   @default(0)
+  createdAt            DateTime              @default(now())
+  updatedAt            DateTime              @updatedAt
+  category             MenuCategory          @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  orderItems           OrderItem[]
+
+  @@index([categoryId, displayOrder])
+  @@index([publicationStatus, availability])
+}
+
+model Order {
+  id                       String                @id @default(uuid()) @db.Uuid
+  orderNumber              String                @unique
+  idempotencyKey           String
+  customerId               String                @db.Uuid
+  restaurantId             String                @db.Uuid
+  restaurantNameSnapshot   String
+  restaurantSlugSnapshot   String
+  restaurantBusinessType   RestaurantBusinessType
+  restaurantAreaSnapshot   String?
+  status                   RestaurantOrderStatus @default(PLACED)
+  currency                 String                @default("INR")
+  subtotalMinor            Int
+  discountMinor            Int                   @default(0)
+  deliveryFeeMinor         Int
+  platformFeeMinor         Int
+  taxMinor                 Int
+  totalMinor               Int
+  paymentMethod            String
+  paymentState             OrderPaymentState
+  deliveryInstructions     String?
+  estimatedDeliveryMin     Int?
+  estimatedDeliveryMax     Int?
+  createdAt                DateTime               @default(now())
+  updatedAt                DateTime               @updatedAt
+  customer                 User                   @relation("CustomerOrders", fields: [customerId], references: [id], onDelete: Restrict)
+  restaurant               Restaurant             @relation(fields: [restaurantId], references: [id], onDelete: Restrict)
+  items                    OrderItem[]
+  deliveryAddress          OrderAddressSnapshot?
+  statusEvents             OrderStatusEvent[]
+  deliveryAssignment       DeliveryAssignment?
+  review                    OrderReview?
+  partyReviews              OrderPartyReview[]
+  itemReviews               OrderItemReview[]
+  payments                 Payment[]
+  ledgerLines              AccountingJournalLine[]
+  settlementLines          SettlementBatchLine[]
+  codCollection            CodCollection?
+  supportTickets           SupportTicket[]
+
+  @@unique([customerId, idempotencyKey])
+  @@index([customerId, createdAt])
+  @@index([restaurantId, status, createdAt])
+}
+
+model SupportTicket {
+  id          String   @id @default(uuid()) @db.Uuid
+  reference   String   @unique
+  customerId  String   @db.Uuid
+  orderId     String?  @db.Uuid
+  category    String
+  description String
+  status      String   @default("OPEN")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  customer    User     @relation("SupportTicketCustomer", fields: [customerId], references: [id], onDelete: Restrict)
+  order       Order?   @relation(fields: [orderId], references: [id], onDelete: SetNull)
+  @@index([customerId, createdAt])
+}
+
+model OrderReview {
+  id                String   @id @default(uuid()) @db.Uuid
+  orderId           String   @unique @db.Uuid
+  customerId        String   @db.Uuid
+  restaurantId      String   @db.Uuid
+  deliveryPartnerId String?  @db.Uuid
+  restaurantRating  Int
+  deliveryRating    Int?
+  comment           String?
+  partnerReply      String?
+  partnerReplyAt    DateTime?
+  moderationStatus  String   @default("VISIBLE")
+  moderationReason  String?
+  moderatedBy       String?  @db.Uuid
+  moderatedAt       DateTime?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+  order             Order      @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  customer          User       @relation("ReviewCustomer", fields: [customerId], references: [id], onDelete: Restrict)
+  restaurant        Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Restrict)
+  deliveryPartner   User?      @relation("ReviewDeliveryPartner", fields: [deliveryPartnerId], references: [id], onDelete: Restrict)
+
+  @@unique([orderId, customerId])
+  @@index([restaurantId, createdAt])
+  @@index([deliveryPartnerId, createdAt])
+  @@index([moderationStatus, createdAt])
+}
+
+model OrderPartyReview {
+  id            String   @id @default(uuid()) @db.Uuid
+  orderId       String   @db.Uuid
+  authorUserId  String   @db.Uuid
+  subjectUserId String   @db.Uuid
+  authorRole    String
+  rating        Int
+  comment       String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  order         Order    @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  author        User     @relation("PartyReviewAuthor", fields: [authorUserId], references: [id], onDelete: Restrict)
+  subject       User     @relation("PartyReviewSubject", fields: [subjectUserId], references: [id], onDelete: Restrict)
+
+  @@unique([orderId, authorUserId])
+  @@index([subjectUserId, createdAt])
+}
+
+model OrderItemReview {
+  id          String   @id @default(uuid()) @db.Uuid
+  orderId     String   @db.Uuid
+  orderItemId String   @db.Uuid
+  customerId  String   @db.Uuid
+  menuItemId  String?  @db.Uuid
+  itemName    String
+  rating      Int
+  comment     String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  order       Order    @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  customer    User     @relation("ReviewItemCustomer", fields: [customerId], references: [id], onDelete: Restrict)
+  item        OrderItem @relation(fields: [orderItemId], references: [id], onDelete: Restrict)
+
+  @@unique([orderItemId, customerId])
+  @@index([menuItemId, createdAt])
+}
+
+model Payment {
+  id                String         @id @default(uuid()) @db.Uuid
+  orderId           String         @db.Uuid
+  customerId        String         @db.Uuid
+  provider          String
+  paymentMethod     String
+  amountMinor       Int
+  currency          String
+  status            PaymentStatus  @default(CREATED)
+  providerReference String?
+  idempotencyKey    String
+  failureCode       String?
+  failureMessage    String?
+  createdAt         DateTime       @default(now())
+  updatedAt         DateTime       @updatedAt
+  order             Order          @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  customer          User           @relation("CustomerPayments", fields: [customerId], references: [id], onDelete: Restrict)
+  webhookEvents     PaymentWebhookEvent[]
+  auditEvents       PaymentAuditEvent[]
+
+  @@unique([customerId, idempotencyKey])
+  @@unique([provider, providerReference])
+  @@index([orderId, createdAt])
+  @@index([customerId, status, createdAt])
+}
+
+model PaymentWebhookEvent {
+  id              String   @id @default(uuid()) @db.Uuid
+  paymentId       String   @db.Uuid
+  provider        String
+  providerEventId String
+  eventType       String
+  payloadHash     String
+  processedAt     DateTime @default(now())
+  payment         Payment  @relation(fields: [paymentId], references: [id], onDelete: Restrict)
+
+  @@unique([provider, providerEventId])
+  @@index([paymentId, processedAt])
+}
+
+model PaymentAuditEvent {
+  id              String         @id @default(uuid()) @db.Uuid
+  paymentId       String         @db.Uuid
+  actorUserId     String?        @db.Uuid
+  eventType       String
+  fromStatus      PaymentStatus?
+  toStatus        PaymentStatus
+  providerEventId String?
+  createdAt       DateTime       @default(now())
+  payment         Payment        @relation(fields: [paymentId], references: [id], onDelete: Restrict)
+  actor           User?          @relation("PaymentAuditActor", fields: [actorUserId], references: [id], onDelete: Restrict)
+
+  @@index([paymentId, createdAt])
+  @@index([actorUserId, createdAt])
+}
+
+model AccountingJournal {
+  id             String   @id @default(uuid()) @db.Uuid
+  sourceType     String
+  sourceId       String   @db.Uuid
+  sourceEventId  String
+  postingReason  String
+  currency       String
+  postedAt       DateTime @default(now())
+  createdAt      DateTime @default(now())
+  lines          AccountingJournalLine[]
+  settlementBatch SettlementBatch?
+
+  @@unique([sourceType, sourceId, sourceEventId, postingReason])
+  @@index([postedAt])
+}
+
+model AccountingJournalLine {
+  id          String   @id @default(uuid()) @db.Uuid
+  journalId   String   @db.Uuid
+  accountCode String
+  debitMinor  Int      @default(0)
+  creditMinor Int      @default(0)
+  currency    String
+  orderId     String?  @db.Uuid
+  restaurantId String? @db.Uuid
+  createdAt   DateTime @default(now())
+  journal     AccountingJournal @relation(fields: [journalId], references: [id], onDelete: Restrict)
+  order       Order? @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  restaurant  Restaurant? @relation(fields: [restaurantId], references: [id], onDelete: Restrict)
+
+  @@index([accountCode, createdAt])
+  @@index([orderId])
+  @@index([restaurantId])
+}
+
+model CodCollection {
+  id                String              @id @default(uuid()) @db.Uuid
+  orderId           String              @unique @db.Uuid
+  amountMinor       Int
+  currency          String
+  status            CodCollectionStatus @default(PENDING)
+  evidenceType      String
+  evidenceReference String?
+  collectedAt       DateTime?
+  recordedByUserId  String?             @db.Uuid
+  notes             String?
+  createdAt         DateTime            @default(now())
+  updatedAt         DateTime            @updatedAt
+  order             Order               @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  recordedBy        User?               @relation("CodCollectionRecorder", fields: [recordedByUserId], references: [id], onDelete: Restrict)
+
+  @@index([status, collectedAt])
+}
+
+model SettlementBatch {
+  id                    String                @id @default(uuid()) @db.Uuid
+  restaurantId          String                @db.Uuid
+  periodFrom            DateTime
+  periodTo              DateTime
+  currency              String
+  status                SettlementBatchStatus @default(DRAFT)
+  grossMinor            Int
+  platformFeeMinor      Int
+  refundsMinor          Int
+  codCollectedMinor     Int
+  netPayableMinor       Int
+  externalPayoutReference String?
+  createdByUserId       String                @db.Uuid
+  approvedByUserId      String?               @db.Uuid
+  approvedAt            DateTime?
+  paidAt                DateTime?
+  createdAt             DateTime              @default(now())
+  updatedAt             DateTime              @updatedAt
+  restaurant            Restaurant            @relation(fields: [restaurantId], references: [id], onDelete: Restrict)
+  createdBy             User                  @relation("SettlementBatchCreator", fields: [createdByUserId], references: [id], onDelete: Restrict)
+  approvedBy            User?                 @relation("SettlementBatchApprover", fields: [approvedByUserId], references: [id], onDelete: Restrict)
+  lines                 SettlementBatchLine[]
+  journal               AccountingJournal?   @relation(fields: [journalId], references: [id], onDelete: Restrict)
+  journalId             String?               @unique @db.Uuid
+
+  @@unique([restaurantId, periodFrom, periodTo])
+  @@index([status, periodTo])
+}
+
+model SettlementBatchLine {
+  id                String          @id @default(uuid()) @db.Uuid
+  batchId           String          @db.Uuid
+  orderId           String          @db.Uuid
+  grossMinor        Int
+  platformFeeMinor  Int
+  refundMinor       Int
+  codCollectedMinor Int
+  netPayableMinor   Int
+  sourceJournalId   String?         @db.Uuid
+  batch             SettlementBatch @relation(fields: [batchId], references: [id], onDelete: Cascade)
+  order             Order           @relation(fields: [orderId], references: [id], onDelete: Restrict)
+
+  @@unique([batchId, orderId])
+  @@index([orderId])
+}
+
+model DeliveryAssignment {
+  id                String                   @id @default(uuid()) @db.Uuid
+  orderId           String                   @unique @db.Uuid
+  deliveryPartnerId String?                  @db.Uuid
+  status            DeliveryAssignmentStatus @default(AVAILABLE)
+  acceptedAt        DateTime?
+  pickedUpAt        DateTime?
+  outForDeliveryAt  DateTime?
+  deliveredAt       DateTime?
+  createdAt         DateTime                 @default(now())
+  updatedAt         DateTime                 @updatedAt
+  order             Order                    @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  deliveryPartner   User?                    @relation("DeliveryAssignmentPartner", fields: [deliveryPartnerId], references: [id], onDelete: Restrict)
+  rejections        DeliveryAssignmentRejection[]
+  events            DeliveryAssignmentEvent[]
+  location          DeliveryLocation?
+
+  @@index([status, createdAt])
+  @@index([deliveryPartnerId, status])
+}
+
+model DeliveryLocation {
+  id             String             @id @default(uuid()) @db.Uuid
+  assignmentId   String             @unique @db.Uuid
+  latitude       Decimal            @db.Decimal(9, 6)
+  longitude      Decimal            @db.Decimal(9, 6)
+  accuracy       Decimal            @db.Decimal(10, 2)
+  heading        Decimal?           @db.Decimal(6, 2)
+  speed          Decimal?           @db.Decimal(8, 2)
+  recordedAt     DateTime
+  receivedAt     DateTime           @default(now())
+  requestId      String             @unique
+  updatedAt      DateTime           @updatedAt
+  assignment     DeliveryAssignment @relation(fields: [assignmentId], references: [id], onDelete: Cascade)
+
+  @@index([recordedAt])
+}
+
+model DeliveryAssignmentRejection {
+  id                String             @id @default(uuid()) @db.Uuid
+  assignmentId      String             @db.Uuid
+  deliveryPartnerId String             @db.Uuid
+  createdAt         DateTime           @default(now())
+  assignment        DeliveryAssignment @relation(fields: [assignmentId], references: [id], onDelete: Cascade)
+  deliveryPartner   User               @relation(fields: [deliveryPartnerId], references: [id], onDelete: Restrict)
+
+  @@unique([assignmentId, deliveryPartnerId])
+  @@index([deliveryPartnerId, createdAt])
+}
+
+model DeliveryAssignmentEvent {
+  id             String                    @id @default(uuid()) @db.Uuid
+  assignmentId   String                    @db.Uuid
+  actorUserId    String                    @db.Uuid
+  idempotencyKey String
+  eventType      String
+  fromStatus     DeliveryAssignmentStatus?
+  toStatus       DeliveryAssignmentStatus
+  createdAt      DateTime                  @default(now())
+  assignment     DeliveryAssignment        @relation(fields: [assignmentId], references: [id], onDelete: Cascade)
+  actor          User                      @relation("DeliveryAssignmentEventActor", fields: [actorUserId], references: [id], onDelete: Restrict)
+
+  @@unique([actorUserId, idempotencyKey])
+  @@index([assignmentId, createdAt])
+}
+
+model OrderItem {
+  id                         String          @id @default(uuid()) @db.Uuid
+  orderId                    String          @db.Uuid
+  menuItemId                 String?         @db.Uuid
+  nameSnapshot               String
+  imageUrlSnapshot           String?
+  dietaryTypeSnapshot        DietaryType
+  basePriceMinor             Int
+  customizationTotalMinor    Int
+  unitPriceMinor             Int
+  quantity                   Int
+  lineTotalMinor             Int
+  createdAt                  DateTime        @default(now())
+  reviews                    OrderItemReview[]
+  order                      Order           @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  menuItem                   MenuItem?       @relation(fields: [menuItemId], references: [id], onDelete: SetNull)
+  customizations             OrderItemCustomizationSnapshot[]
+
+  @@index([orderId])
+  @@index([menuItemId])
+}
+
+model OrderItemCustomizationSnapshot {
+  id                  String    @id @default(uuid()) @db.Uuid
+  orderItemId         String    @db.Uuid
+  groupIdSnapshot     String
+  groupNameSnapshot   String
+  optionIdSnapshot    String
+  optionNameSnapshot  String
+  priceDeltaMinor     Int
+  createdAt           DateTime  @default(now())
+  orderItem           OrderItem @relation(fields: [orderItemId], references: [id], onDelete: Cascade)
+
+  @@index([orderItemId])
+}
+
+model OrderAddressSnapshot {
+  id                String          @id @default(uuid()) @db.Uuid
+  orderId           String          @unique @db.Uuid
+  sourceAddressId   String?         @db.Uuid
+  label             String
+  recipientName     String
+  phone             String
+  addressLine1      String
+  addressLine2      String?
+  landmark          String?
+  locality          String?
+  city              String
+  district          String?
+  state             String
+  postalCode        String
+  countryCode       String
+  latitude          Decimal?        @db.Decimal(9, 6)
+  longitude         Decimal?        @db.Decimal(9, 6)
+  createdAt         DateTime        @default(now())
+  order             Order           @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@index([sourceAddressId])
+}
+
+model OrderStatusEvent {
+  id           String                 @id @default(uuid()) @db.Uuid
+  orderId      String                 @db.Uuid
+  actorUserId  String?                @db.Uuid
+  eventType    String
+  fromStatus   RestaurantOrderStatus?
+  toStatus     RestaurantOrderStatus
+  createdAt    DateTime               @default(now())
+  order        Order                  @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  actor        User?                  @relation("OrderStatusActor", fields: [actorUserId], references: [id], onDelete: SetNull)
+
+  @@index([orderId, createdAt])
+  @@index([actorUserId, createdAt])
+}
+
+model PartnerAuditEvent {
+  id           String     @id @default(uuid()) @db.Uuid
+  restaurantId String     @db.Uuid
+  actorUserId  String     @db.Uuid
+  eventType    String
+  entityType   String
+  entityId     String
+  changes      Json?
+  reviewStatus String     @default("APPROVED")
+  reviewReason String?
+  reviewedBy   String?    @db.Uuid
+  reviewedAt   DateTime?
+  createdAt    DateTime   @default(now())
+  restaurant   Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  actor        User       @relation("PartnerAuditActor", fields: [actorUserId], references: [id], onDelete: Restrict)
+  reviewer     User?      @relation("PartnerAuditReviewer", fields: [reviewedBy], references: [id], onDelete: SetNull)
+
+  @@index([restaurantId, createdAt])
+  @@index([actorUserId, createdAt])
+  @@index([reviewStatus, createdAt])
+}

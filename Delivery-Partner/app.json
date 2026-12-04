@@ -1,0 +1,49 @@
+{
+  "expo": {
+    "name": "Mealora Delivery",
+    "slug": "mealora-delivery",
+    "version": "1.0.0",
+    "runtimeVersion": { "policy": "appVersion" },
+    "updates": {
+      "url": "https://u.expo.dev/62a3460d-681b-45eb-b762-760b03296790",
+      "checkAutomatically": "NEVER"
+    },
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "scheme": "mealora-delivery",
+    "ios": {
+      "bundleIdentifier": "com.mealora.delivery",
+      "supportsTablet": false,
+      "infoPlist": {
+        "NSLocationWhenInUseUsageDescription": "Mealora Delivery shares your location while you are online so dispatch can show nearby availability and customers can follow an active delivery."
+      }
+    },
+    "android": {
+      "package": "com.mealora.delivery",
+      "permissions": [
+        "ACCESS_COARSE_LOCATION",
+        "ACCESS_FINE_LOCATION"
+      ]
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Mealora Delivery shares your location while you are online so dispatch can show nearby availability and customers can follow an active delivery."
+        }
+      ]
+    ],
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "62a3460d-681b-45eb-b762-760b03296790"
+      }
+    },
+    "owner": "krishnaissober"
+  }
+}

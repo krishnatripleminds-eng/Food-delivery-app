@@ -1,0 +1,1 @@
+ALTER TYPE "DeliveryPartnerApprovalStatus" ADD VALUE IF NOT EXISTS 'SUSPENDED';
