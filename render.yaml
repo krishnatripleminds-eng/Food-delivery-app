@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: mealora-api
+    name: mealora-customer-api
     runtime: node
     rootDir: api
     plan: free
@@ -14,6 +14,85 @@ services:
         value: 0.0.0.0
       - key: REDIS_URL
         value: disabled
+      - key: DATABASE_URL
+        sync: false
+      - key: CORS_ORIGINS
+        value: https://mealora-customer.vercel.app
+      - key: API_BASE_URL
+        value: https://mealora-customer-api.onrender.com/api/v1
+      - key: WEB_BASE_URL
+        value: https://mealora-customer.vercel.app
+      - key: WEB_ORIGIN
+        value: https://mealora-customer.vercel.app
+
+  - type: web
+    name: mealora-restaurant-api
+    runtime: node
+    rootDir: api
+    plan: free
+    buildCommand: corepack enable && pnpm install --frozen-lockfile && pnpm --filter @food-delivery/contracts build && pnpm --filter @food-delivery/database generate && pnpm --filter @food-delivery/api build
+    startCommand: pnpm --filter @food-delivery/api start
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: API_HOST
+        value: 0.0.0.0
+      - key: REDIS_URL
+        value: disabled
+      - key: DATABASE_URL
+        sync: false
+      - key: CORS_ORIGINS
+        value: https://mealora-restaurant.vercel.app
+      - key: API_BASE_URL
+        value: https://mealora-restaurant-api.onrender.com/api/v1
+      - key: WEB_BASE_URL
+        value: https://mealora-restaurant.vercel.app
+      - key: WEB_ORIGIN
+        value: https://mealora-restaurant.vercel.app
+
+  - type: web
+    name: mealora-delivery-api
+    runtime: node
+    rootDir: api
+    plan: free
+    buildCommand: corepack enable && pnpm install --frozen-lockfile && pnpm --filter @food-delivery/contracts build && pnpm --filter @food-delivery/database generate && pnpm --filter @food-delivery/api build
+    startCommand: pnpm --filter @food-delivery/api start
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: API_HOST
+        value: 0.0.0.0
+      - key: REDIS_URL
+        value: disabled
+      - key: DATABASE_URL
+        sync: false
+      - key: CORS_ORIGINS
+        value: https://mealora-delivery.vercel.app
+      - key: API_BASE_URL
+        value: https://mealora-delivery-api.onrender.com/api/v1
+      - key: WEB_BASE_URL
+        value: https://mealora-delivery.vercel.app
+      - key: WEB_ORIGIN
+        value: https://mealora-delivery.vercel.app
+
+  # Keep the original service until all three app-specific APIs are verified.
+  - type: web
+    name: mealora-api
+    runtime: node
+    rootDir: api
+    plan: free
+    buildCommand: corepack enable && pnpm install --frozen-lockfile && pnpm --filter @food-delivery/contracts build && pnpm --filter @food-delivery/database generate && pnpm --filter @food-delivery/api build
+    startCommand: pnpm --filter @food-delivery/api start
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: API_HOST
+        value: 0.0.0.0
+      - key: REDIS_URL
+        sync: false
       - key: DATABASE_URL
         sync: false
       - key: CORS_ORIGINS
