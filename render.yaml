@@ -2,7 +2,7 @@ services:
   - type: web
     name: mealora-api
     runtime: node
-    rootDir: Admin-Platform
+    rootDir: api
     plan: free
     buildCommand: corepack enable && pnpm install --frozen-lockfile && pnpm --filter @food-delivery/contracts build && pnpm --filter @food-delivery/database generate && pnpm --filter @food-delivery/api build
     startCommand: pnpm --filter @food-delivery/api start
