@@ -20,7 +20,7 @@ export type MenuCustomizationGroup = { id: string; name: string; selectionType: 
 export type PublicMenuItem = { id: string; name: string; description: string | null; imageUrl: string | null; priceMinor: number; currency: string; dietaryType: string; servingUnit?: 'PLATE' | 'BOWL' | 'GLASS' | 'CUP' | 'PIECE' | 'BOX' | 'PACK' | 'KG' | 'LITRE'; available: boolean; displayOrder: number; customizationOptions?: MenuCustomizationGroup[] };
 export type PublicMenu = { categories: Array<{ id: string; name: string; description: string | null; displayOrder: number; items: PublicMenuItem[] }> };
 
-export const API_BASE_URL = process.env.EXPO_PUBLIC_API_BASE_URL ?? 'http://10.0.2.2:4000/api/v1';
+export const API_BASE_URL = process.env.EXPO_PUBLIC_API_BASE_URL ?? 'https://mealora-customer-api.onrender.com/api/v1';
 
 async function getJson<T>(path: string): Promise<T> {
   const controller = new AbortController();
