@@ -13,7 +13,7 @@ services:
       - key: API_HOST
         value: 0.0.0.0
       - key: REDIS_URL
-        value: disabled
+        value: redis://red-dcb61b2vcj2c73c6n120:6379
       - key: DATABASE_URL
         sync: false
       - key: CORS_ORIGINS
@@ -39,7 +39,7 @@ services:
       - key: API_HOST
         value: 0.0.0.0
       - key: REDIS_URL
-        value: disabled
+        value: redis://red-dcb61b2vcj2c73c6n120:6379
       - key: DATABASE_URL
         sync: false
       - key: CORS_ORIGINS
@@ -65,7 +65,7 @@ services:
       - key: API_HOST
         value: 0.0.0.0
       - key: REDIS_URL
-        value: disabled
+        value: redis://red-dcb61b2vcj2c73c6n120:6379
       - key: DATABASE_URL
         sync: false
       - key: CORS_ORIGINS
