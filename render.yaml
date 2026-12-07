@@ -4,7 +4,7 @@ services:
     runtime: node
     rootDir: api
     plan: free
-    buildCommand: corepack enable && pnpm install --frozen-lockfile && pnpm --filter @food-delivery/contracts build && pnpm --filter @food-delivery/database generate && pnpm --filter @food-delivery/api build
+    buildCommand: corepack enable && pnpm install --frozen-lockfile && pnpm --filter @food-delivery/contracts build && pnpm --filter @food-delivery/database generate && pnpm --filter @food-delivery/database migrate:deploy && pnpm --filter @food-delivery/api build
     startCommand: pnpm --filter @food-delivery/api start
     healthCheckPath: /api/v1/health
     envVars:
@@ -30,7 +30,7 @@ services:
     runtime: node
     rootDir: api
     plan: free
-    buildCommand: corepack enable && pnpm install --frozen-lockfile && pnpm --filter @food-delivery/contracts build && pnpm --filter @food-delivery/database generate && pnpm --filter @food-delivery/api build
+    buildCommand: corepack enable && pnpm install --frozen-lockfile && pnpm --filter @food-delivery/contracts build && pnpm --filter @food-delivery/database generate && pnpm --filter @food-delivery/database migrate:deploy && pnpm --filter @food-delivery/api build
     startCommand: pnpm --filter @food-delivery/api start
     healthCheckPath: /api/v1/health
     envVars:
@@ -56,7 +56,7 @@ services:
     runtime: node
     rootDir: api
     plan: free
-    buildCommand: corepack enable && pnpm install --frozen-lockfile && pnpm --filter @food-delivery/contracts build && pnpm --filter @food-delivery/database generate && pnpm --filter @food-delivery/api build
+    buildCommand: corepack enable && pnpm install --frozen-lockfile && pnpm --filter @food-delivery/contracts build && pnpm --filter @food-delivery/database generate && pnpm --filter @food-delivery/database migrate:deploy && pnpm --filter @food-delivery/api build
     startCommand: pnpm --filter @food-delivery/api start
     healthCheckPath: /api/v1/health
     envVars:
@@ -83,7 +83,7 @@ services:
     runtime: node
     rootDir: api
     plan: free
-    buildCommand: corepack enable && pnpm install --frozen-lockfile && pnpm --filter @food-delivery/contracts build && pnpm --filter @food-delivery/database generate && pnpm --filter @food-delivery/api build
+    buildCommand: corepack enable && pnpm install --frozen-lockfile && pnpm --filter @food-delivery/contracts build && pnpm --filter @food-delivery/database generate && pnpm --filter @food-delivery/database migrate:deploy && pnpm --filter @food-delivery/api build
     startCommand: pnpm --filter @food-delivery/api start
     healthCheckPath: /api/v1/health
     envVars:
