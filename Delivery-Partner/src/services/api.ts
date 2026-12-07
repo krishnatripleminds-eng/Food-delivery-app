@@ -27,26 +27,33 @@ export type DeliveryNotice = { id: string; type: 'DELIVERY_ASSIGNED' | 'DELIVERY
 export type DeliveryReview = { id: string; orderNumber: string; restaurantName: string; deliveryRating?: number; comment: string; createdAt: string };
 
 async function request<T>(path: string, token: string, init?: RequestInit, timeoutMs = 20_000): Promise<T> {
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), timeoutMs);
-  try {
-    const response = await fetch(`${API_BASE_URL}${path}`, {
-      ...init,
-      signal: controller.signal,
-      headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json', ...init?.headers },
-    });
-    const payload = await response.json().catch(() => null);
-    if (!response.ok) throw new Error(payload?.message ?? `Mealora API returned ${response.status}`);
-    return payload as T;
-  } catch (error) {
-    if (error instanceof Error && error.name === 'AbortError') {
-      throw new Error(`Mealora’s API did not respond in time. Check that the API is running and your phone is on the same Wi-Fi as the computer (${API_BASE_URL}).`);
-    }
-    if (error instanceof Error && /fetch failed|network request failed|request has been cancel|cancelled/i.test(error.message)) {
-      throw new Error(`Could not reach Mealora’s API at ${API_BASE_URL}. Keep the API computer running and connect your phone to the same Wi-Fi.`);
-    }
-    throw error;
-  } finally { clearTimeout(timeout); }
+  const requestUrl = `${API_BASE_URL}${path}`;
+  const headers = { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json', ...init?.headers };
+  let lastError: unknown;
+
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), timeoutMs);
+    try {
+      const response = await fetch(requestUrl, { ...init, signal: controller.signal, headers });
+      const payload = await response.json().catch(() => null);
+      if (!response.ok) throw new Error(payload?.message ?? `Mealora API returned ${response.status}`);
+      return payload as T;
+    } catch (error) {
+      lastError = error;
+      const retryable = error instanceof Error && (error.name === 'AbortError' || /fetch failed|network request failed|network error|request has been cancel|cancelled/i.test(error.message));
+      if (!retryable || attempt === 2) break;
+      await new Promise((resolve) => setTimeout(resolve, 750 * (attempt + 1)));
+    } finally { clearTimeout(timeout); }
+  }
+
+  if (lastError instanceof Error && lastError.name === 'AbortError') {
+    throw new Error(`Mealora’s API is taking too long to respond at ${API_BASE_URL}. Please try again in a moment.`);
+  }
+  if (lastError instanceof Error && /fetch failed|network request failed|network error|request has been cancel|cancelled/i.test(lastError.message)) {
+    throw new Error(`Could not reach Mealora’s API at ${API_BASE_URL}. Check your internet connection and try again.`);
+  }
+  throw lastError;
 }
 
 export const deliveryApi = {
