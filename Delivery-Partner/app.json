@@ -3,7 +3,7 @@
     "name": "Mealora Delivery",
     "slug": "mealora-delivery",
     "version": "1.0.0",
-    "runtimeVersion": { "policy": "appVersion" },
+    "runtimeVersion": "1.0.0",
     "updates": {
       "url": "https://u.expo.dev/62a3460d-681b-45eb-b762-760b03296790",
       "checkAutomatically": "NEVER"

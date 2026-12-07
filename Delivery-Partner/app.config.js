@@ -8,7 +8,9 @@ module.exports = ({ config }) => {
     : undefined;
   const plugins = [...(merged.plugins ?? [])];
 
-  if (iosUrlScheme) {
+  // Native Google Sign-In needs the config plugin during an EAS build. OTA
+  // updates only bundle JavaScript and must not load the native plugin.
+  if (iosUrlScheme && process.env.EXPO_PUBLIC_ENABLE_NATIVE_GOOGLE_PLUGIN === 'true') {
     plugins.push(['@react-native-google-signin/google-signin', { iosUrlScheme }]);
   }
 
