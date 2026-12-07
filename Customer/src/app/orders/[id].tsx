@@ -40,7 +40,7 @@ export default function OrderDetailScreen() {
   }, [cart, order?.id, order?.status]);
   useEffect(() => {
     if (!order || ['DELIVERED', 'CANCELLED', 'REJECTED'].includes(order.status)) return;
-    const timer = setInterval(() => void load(true), 15000);
+    const timer = setInterval(() => void load(true), 10000);
     return () => clearInterval(timer);
   }, [load, order?.id, order?.status]);
   useEffect(() => {

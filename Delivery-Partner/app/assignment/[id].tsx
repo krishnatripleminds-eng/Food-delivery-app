@@ -1,4 +1,3 @@
-import * as Location from 'expo-location';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
@@ -13,19 +12,6 @@ export default function AssignmentScreen() {
   const auth = useAuth(); const { id } = useLocalSearchParams<{ id: string }>(); const [assignment, setAssignment] = useState<DeliveryAssignment | null>(null); const [loading, setLoading] = useState(true); const [busy, setBusy] = useState(false); const [message, setMessage] = useState('');
   const load = useCallback(async () => { const token = await auth.token(); if (!token || !id) { router.replace('/login'); return; } setLoading(true); try { setAssignment(await deliveryApi.detail(token, id)); setMessage(''); } catch (error) { setMessage(error instanceof Error ? error.message : 'Delivery could not be loaded.'); } finally { setLoading(false); } }, [auth, id]);
   useEffect(() => { void load(); }, [load]);
-  useEffect(() => {
-    if (!assignment || !['PICKED_UP', 'OUT_FOR_DELIVERY'].includes(assignment.status)) return;
-    let subscription: Location.LocationSubscription | null = null;
-    let cancelled = false;
-    const start = async () => {
-      const permission = await Location.requestForegroundPermissionsAsync();
-      if (!permission.granted) { setMessage('Location permission is needed to share your route with the customer.'); return; }
-      const token = await auth.token(); if (!token || cancelled) return;
-      subscription = await Location.watchPositionAsync({ accuracy: Location.Accuracy.High, timeInterval: 10000, distanceInterval: 25 }, (position) => { void deliveryApi.location(token, assignment.id, { latitude: position.coords.latitude, longitude: position.coords.longitude, accuracy: position.coords.accuracy ?? 0, heading: position.coords.heading, speed: position.coords.speed, recordedAt: new Date(position.timestamp).toISOString() }).catch(() => undefined); });
-    };
-    void start();
-    return () => { cancelled = true; subscription?.remove(); };
-  }, [assignment, auth]);
   const act = async (action: 'accept' | 'reject' | 'confirm-pickup' | 'start-delivery' | 'complete') => { const token = await auth.token(); if (!token || !assignment) return; setBusy(true); setMessage(''); try { const next = await deliveryApi.action(token, assignment.id, action); if (action === 'reject') { router.back(); return; } if (next) setAssignment(next); } catch (error) { setMessage(error instanceof Error ? error.message : 'Delivery action failed.'); } finally { setBusy(false); } };
   const ask = (action: 'accept' | 'reject' | 'confirm-pickup' | 'start-delivery' | 'complete', label: string) => action === 'reject' || action === 'complete' ? Alert.alert(action === 'reject' ? 'Skip this request?' : 'Complete delivery?', action === 'reject' ? 'This request will no longer appear for you.' : 'Confirm that the order reached the customer.', [{ text: 'Keep', style: 'cancel' }, { text: label, style: action === 'reject' ? 'destructive' : 'default', onPress: () => void act(action) }]) : void act(action);
   const openMaps = async (address: string) => {

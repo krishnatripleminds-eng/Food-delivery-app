@@ -55,6 +55,16 @@ export type PartnerOrder = {
   deliveryAddress?: { recipientName?: string; addressLine1?: string; city?: string };
 };
 
+export type PartnerDeliveryLocation = {
+  latitude?: number;
+  longitude?: number;
+  accuracy?: number;
+  heading?: number | null;
+  speed?: number | null;
+  recordedAt: string | null;
+  freshness: "LIVE" | "STALE" | "UNAVAILABLE";
+};
+
 async function request<T>(path: string, token: string, init?: RequestInit): Promise<T> {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 10000);
@@ -85,6 +95,7 @@ const json = (value: unknown): RequestInit => ({ method: "POST", body: JSON.stri
 
 export const partnerApi = {
   orders: (token: string) => request<PartnerOrder[]>("/partner/orders", token),
+  deliveryLocation: (token: string, orderId: string) => request<PartnerDeliveryLocation>(`/partner/orders/${encodeURIComponent(orderId)}/delivery-location`, token),
   transitionOrder: (token: string, orderId: string, action: "accept" | "start-preparing" | "mark-ready") => request<PartnerOrder>(`/partner/orders/${encodeURIComponent(orderId)}/${action}`, token, json({})),
   restaurants: (token: string) => request<PartnerRestaurant[]>("/partner/restaurants", token),
   createRestaurant: (token: string, value: { displayName: string; description?: string; slug: string }) => request<PartnerRestaurant>("/partner/restaurants", token, json({ businessType: "RESTAURANT", ...value })),
