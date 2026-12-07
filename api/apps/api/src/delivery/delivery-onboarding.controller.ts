@@ -5,7 +5,13 @@ import { FirebaseTokenService } from "../auth/firebase-token.service";
 import { UserRepository } from "../auth/user-repository";
 
 type RequestShape = { headers: { authorization?: string }; params: Record<string, string | undefined>; body: unknown };
-const fields = ["fullName", "phone", "city", "vehicleType", "vehicleNumber", "licenceNumber", "emergencyContact", "bankAccountName", "bankAccountNumber", "bankIfsc", "bankName"] as const;
+const fields = ["fullName", "phone", "city", "vehicleType", "vehicleNumber", "licenceNumber", "emergencyContact", "bankAccountName", "bankAccountNumber", "bankIfsc", "bankName", "driverPhotoData", "panCardPhotoData", "vehicleNumberPhotoData"] as const;
+const photoFields = ["driverPhotoData", "panCardPhotoData", "vehicleNumberPhotoData"] as const;
+const maxPhotoDataLength = 2_500_000;
+
+function isPhotoData(value: string) {
+  return value.length <= maxPhotoDataLength && /^data:image\/(?:jpeg|jpg|png|webp);base64,[A-Za-z0-9+/=\r\n]+$/.test(value);
+}
 
 @ApiTags("delivery-onboarding")
 @ApiBearerAuth()
@@ -33,11 +39,11 @@ export class DeliveryOnboardingController {
     const user = await this.partner();
     const body = (this.request.body ?? {}) as Record<string, unknown>;
     const input = Object.fromEntries(fields.map((field) => [field, typeof body[field] === "string" ? body[field].trim() : ""])) as Record<string, string>;
-    const required = ["fullName", "phone", "city", "vehicleType", "vehicleNumber", "licenceNumber", "emergencyContact"];
+    const required = ["fullName", "phone", "city", "vehicleType", "vehicleNumber", "licenceNumber", "emergencyContact", "bankAccountName", "bankAccountNumber", "bankIfsc", "bankName", ...photoFields];
     const payout = ["bankAccountName", "bankAccountNumber", "bankIfsc", "bankName"];
     const payoutStarted = payout.some((field) => Boolean(input[field]));
-    if (required.some((field) => !input[field]) || (input.licenceNumber ?? "").length < 5 || (input.vehicleNumber ?? "").length < 4 || (payoutStarted && payout.some((field) => !input[field]))) {
-      throw new BadRequestException("Complete your driver, vehicle, licence, and emergency-contact details. Payout details must be supplied together.");
+    if (required.some((field) => !input[field]) || photoFields.some((field) => !isPhotoData(input[field] ?? "")) || (input.licenceNumber ?? "").length < 5 || (input.vehicleNumber ?? "").length < 4 || (payoutStarted && payout.some((field) => !input[field]))) {
+      throw new BadRequestException("Complete your driver, vehicle, payout, and KYC document details. Photos must be clear JPG, PNG, or WebP images under 2 MB each.");
     }
     for (const field of payout) input[field] ??= "";
     return this.users.submitDeliveryApplication(user.id, input);

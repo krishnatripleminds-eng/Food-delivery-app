@@ -194,6 +194,9 @@ model DeliveryPartnerApplication {
   bankAccountNumber String
   bankIfsc         String
   bankName         String
+  driverPhotoData  String?                       @db.Text
+  panCardPhotoData String?                       @db.Text
+  vehicleNumberPhotoData String?                 @db.Text
   approvalStatus   DeliveryPartnerApprovalStatus @default(DRAFT)
   isOnline         Boolean                       @default(false)
   lastSeenAt       DateTime?

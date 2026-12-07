@@ -117,15 +117,15 @@ export class UserRepository {
 
   async submitDeliveryApplication(userId: string, input: Record<string, string>) {
     const result = await this.pool.query(
-      `INSERT INTO "DeliveryPartnerApplication" ("id","userId","fullName","phone","city","vehicleType","vehicleNumber","licenceNumber","emergencyContact","bankAccountName","bankAccountNumber","bankIfsc","bankName","approvalStatus","submittedAt","rejectionReason","updatedAt")
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,'SUBMITTED',NOW(),NULL,NOW())
+      `INSERT INTO "DeliveryPartnerApplication" ("id","userId","fullName","phone","city","vehicleType","vehicleNumber","licenceNumber","emergencyContact","bankAccountName","bankAccountNumber","bankIfsc","bankName","driverPhotoData","panCardPhotoData","vehicleNumberPhotoData","approvalStatus","submittedAt","rejectionReason","updatedAt")
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,'SUBMITTED',NOW(),NULL,NOW())
        ON CONFLICT ("userId") DO UPDATE SET
          "fullName" = EXCLUDED."fullName", "phone" = EXCLUDED."phone", "city" = EXCLUDED."city",
          "vehicleType" = EXCLUDED."vehicleType", "vehicleNumber" = EXCLUDED."vehicleNumber", "licenceNumber" = EXCLUDED."licenceNumber",
-         "emergencyContact" = EXCLUDED."emergencyContact", "bankAccountName" = EXCLUDED."bankAccountName", "bankAccountNumber" = EXCLUDED."bankAccountNumber", "bankIfsc" = EXCLUDED."bankIfsc", "bankName" = EXCLUDED."bankName", "approvalStatus" = 'SUBMITTED', "submittedAt" = NOW(),
+         "emergencyContact" = EXCLUDED."emergencyContact", "bankAccountName" = EXCLUDED."bankAccountName", "bankAccountNumber" = EXCLUDED."bankAccountNumber", "bankIfsc" = EXCLUDED."bankIfsc", "bankName" = EXCLUDED."bankName", "driverPhotoData" = EXCLUDED."driverPhotoData", "panCardPhotoData" = EXCLUDED."panCardPhotoData", "vehicleNumberPhotoData" = EXCLUDED."vehicleNumberPhotoData", "approvalStatus" = 'SUBMITTED', "submittedAt" = NOW(),
          "rejectionReason" = NULL, "reviewedAt" = NULL, "reviewedByUserId" = NULL, "updatedAt" = NOW()
        RETURNING *`,
-      [randomUUID(), userId, input.fullName, input.phone, input.city, input.vehicleType, input.vehicleNumber, input.licenceNumber, input.emergencyContact, input.bankAccountName, input.bankAccountNumber, input.bankIfsc, input.bankName],
+      [randomUUID(), userId, input.fullName, input.phone, input.city, input.vehicleType, input.vehicleNumber, input.licenceNumber, input.emergencyContact, input.bankAccountName, input.bankAccountNumber, input.bankIfsc, input.bankName, input.driverPhotoData, input.panCardPhotoData, input.vehicleNumberPhotoData],
     );
     return result.rows[0];
   }
