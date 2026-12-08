@@ -105,6 +105,11 @@ export const adminRestaurantApiService = {
 
 
 export interface AdminRestaurantDetail {
+  account: {
+    email: string | null;
+    status: string;
+    createdAt: string;
+  } | null;
   onboardingApplication: {
     id: string;
     submittedAt: string;
