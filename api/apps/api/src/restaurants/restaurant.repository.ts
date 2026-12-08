@@ -81,7 +81,7 @@ export class RestaurantRepository {
       this.pool.query(`SELECT * FROM "RestaurantLocation" WHERE "restaurantId" = $1 ORDER BY "isPrimary" DESC, "createdAt" ASC`, [restaurantId]),
       this.pool.query(`SELECT c.* FROM "MenuCategory" c JOIN "Menu" menu ON menu."id" = c."menuId" WHERE menu."restaurantId" = $1 ORDER BY c."displayOrder", c."createdAt"`, [restaurantId]),
       this.pool.query(`SELECT i.* FROM "MenuItem" i JOIN "MenuCategory" c ON c."id" = i."categoryId" JOIN "Menu" menu ON menu."id" = c."menuId" WHERE menu."restaurantId" = $1 ORDER BY i."displayOrder", i."createdAt"`, [restaurantId]),
-      this.pool.query(`SELECT u."email", u."status", u."createdAt"
+      this.pool.query(`SELECT u."displayName", u."email", u."phone", u."status", u."createdAt"
        FROM "Restaurant" r
        JOIN "Merchant" m ON m."id" = r."merchantId"
        JOIN "User" u ON u."id" = m."userId"
