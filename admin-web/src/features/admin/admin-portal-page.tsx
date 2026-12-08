@@ -1454,9 +1454,14 @@ function ApprovalView({ initialQueue = "restaurant" }: { initialQueue?: "restaur
                     <td colSpan={5}>
                       <div className={styles.inlineReview}>
                         <div><span>Application ID</span><strong>{application.id}</strong></div>
+                        <div><span>Mealora account</span><strong>{application.accountName ?? application.fullName}</strong></div>
+                        <div><span>Login email</span><strong>{application.email ?? "Not provided"}</strong></div>
+                        <div><span>Account phone</span><strong>{application.accountPhone ?? application.phone}</strong></div>
+                        <div><span>Account status</span><strong>{application.accountStatus ?? "Unknown"}</strong></div>
+                        <div><span>Account created</span><strong>{application.accountCreatedAt ? new Date(application.accountCreatedAt).toLocaleString() : "Unknown"}</strong></div>
                         <div><span>Licence number</span><strong>{application.licenceNumber}</strong></div>
                         <div><span>Emergency contact</span><strong>{application.emergencyContact}</strong></div>
-                        <div><span>Contact</span><strong>{application.email ?? "—"} · {application.phone}</strong></div>
+                        <div><span>Application contact</span><strong>{application.phone} · {application.city}</strong></div>
                       </div>
                     </td>
                   </tr>
@@ -1490,7 +1495,9 @@ function ApprovalView({ initialQueue = "restaurant" }: { initialQueue?: "restaur
               <section className={styles.applicationFormSection}>
                 <div className={styles.applicationFormSectionHead}><span>01</span><div><strong>Login account</strong><small>Firebase account identity; passwords and tokens are never displayed</small></div></div>
                 <div className={styles.applicationFormGrid}>
+                  <div><span>Account name</span><strong>{selectedRestaurantDetail.account.displayName ?? "Not provided"}</strong></div>
                   <div className={styles.applicationFormWide}><span>Login email</span><strong>{selectedRestaurantDetail.account.email ?? "Not provided"}</strong></div>
+                  <div><span>Account phone</span><strong>{selectedRestaurantDetail.account.phone ?? "Not provided"}</strong></div>
                   <div><span>Account status</span><strong>{selectedRestaurantDetail.account.status}</strong></div>
                   <div><span>Account created</span><strong>{new Date(selectedRestaurantDetail.account.createdAt).toLocaleString()}</strong></div>
                 </div>
