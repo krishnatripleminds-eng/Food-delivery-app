@@ -136,4 +136,13 @@ export class PartnerController {
       this.body(),
     );
   }
+  @Post("restaurants/:restaurantId/onboarding")
+  async submitOnboarding() {
+    return this.partners.submitOnboarding(
+      (await this.identity()).id,
+      this.parameter("restaurantId"),
+      this.body(),
+    );
+  }
+
 }
