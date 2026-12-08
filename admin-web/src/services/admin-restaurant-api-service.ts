@@ -23,6 +23,32 @@ export interface RestaurantPartnerChange {
 
 export interface AdminRestaurantDetail {
   restaurant: PartnerRestaurant;
+  account: {
+    displayName: string | null;
+    email: string | null;
+    phone: string | null;
+    status: string;
+    createdAt: string;
+  } | null;
+  onboardingApplication: {
+    details: {
+      ownerName: string;
+      phone: string;
+      city: string;
+      cuisine: string;
+      address: string;
+      fssaiNumber: string;
+      panNumber: string;
+      gstNumber?: string | null;
+      bankAccount?: string | null;
+      ifsc?: string | null;
+      fssaiDocumentName?: string | null;
+      panDocumentName?: string | null;
+      restaurantPhotoName?: string | null;
+      menuPhotoName?: string | null;
+    };
+    submittedAt: string;
+  } | null;
   locations: Array<{
     id: string;
     label: string | null;
