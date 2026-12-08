@@ -40,9 +40,11 @@ export class AdminRestaurantService {
     await this.requireAdmin(authorization);
     const detail = await this.restaurants.adminRestaurantDetail(restaurantId);
     if (!detail) throw new NotFoundException("Restaurant not found.");
+    const onboardingApplication = await this.restaurants.latestOnboardingApplication(restaurantId);
     return {
       restaurant: toPartnerRestaurant(detail.restaurant),
       locations: detail.locations,
+      onboardingApplication,
       menu: {
         categories: detail.categories.map((category) => ({
           id: category.id,
@@ -115,7 +117,7 @@ export class AdminRestaurantService {
   private parseDate(value: string | undefined, fallback: Date, label: string) {
     if (!value) return fallback;
     const parsed = new Date(value);
-    if (Number.isNaN(parsed.getTime())) throw new BadRequestException(`Invalid ${label} date.`);
+    if (Number.isNaN(parsed.getTime())) throw new BadRequestException("Invalid " + label + " date.");
     return parsed;
   }
 
