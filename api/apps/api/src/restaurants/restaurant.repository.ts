@@ -77,13 +77,19 @@ export class RestaurantRepository {
   async adminRestaurantDetail(restaurantId: string) {
     const restaurant = await this.findRestaurant(restaurantId);
     if (!restaurant) return null;
-    const [locations, categories, items] = await Promise.all([
+    const [locations, categories, items, account] = await Promise.all([
       this.pool.query(`SELECT * FROM "RestaurantLocation" WHERE "restaurantId" = $1 ORDER BY "isPrimary" DESC, "createdAt" ASC`, [restaurantId]),
       this.pool.query(`SELECT c.* FROM "MenuCategory" c JOIN "Menu" menu ON menu."id" = c."menuId" WHERE menu."restaurantId" = $1 ORDER BY c."displayOrder", c."createdAt"`, [restaurantId]),
       this.pool.query(`SELECT i.* FROM "MenuItem" i JOIN "MenuCategory" c ON c."id" = i."categoryId" JOIN "Menu" menu ON menu."id" = c."menuId" WHERE menu."restaurantId" = $1 ORDER BY i."displayOrder", i."createdAt"`, [restaurantId]),
+      this.pool.query(`SELECT u."email", u."status", u."createdAt"
+       FROM "Restaurant" r
+       JOIN "Merchant" m ON m."id" = r."merchantId"
+       JOIN "User" u ON u."id" = m."userId"
+       WHERE r."id" = $1`, [restaurantId]),
     ]);
     return {
       restaurant,
+      account: account.rows[0] ?? null,
       locations: locations.rows as LocationRow[],
       categories: categories.rows as MenuCategoryRow[],
       items: items.rows as MenuItemRow[],
