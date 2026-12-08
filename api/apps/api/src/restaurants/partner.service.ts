@@ -421,4 +421,17 @@ export class PartnerService {
     if (!location) throw new NotFoundException("Restaurant not found.");
     return toPartnerLocation(location);
   }
+  async submitOnboarding(userId: string, restaurantId: string, body: Record<string, unknown>) {
+    await this.restaurant(userId, restaurantId);
+    const required = ["restaurantName", "ownerName", "phone", "city", "address", "cuisine", "fssaiNumber", "panNumber"] as const;
+    const application: Record<string, unknown> = {};
+    for (const field of required) application[field] = text(body[field], field, field === "address" ? 500 : 240);
+    for (const field of ["gstNumber", "bankAccount", "ifsc", "restaurantPhotoName", "menuPhotoName", "fssaiDocumentName", "panDocumentName"] as const) {
+      const value = optionalText(body[field], field, field === "bankAccount" ? 40 : 240);
+      if (value !== undefined && value !== null) application[field] = value;
+    }
+    await this.repository.recordOnboardingApplication(userId, restaurantId, application);
+    return { submitted: true as const };
+  }
+
 }
