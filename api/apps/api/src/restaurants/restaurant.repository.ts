@@ -766,4 +766,57 @@ export class RestaurantRepository {
       ],
     );
   }
+  async latestOnboardingApplication(restaurantId: string) {
+    const result = await this.pool.query(
+      `SELECT e."id", e."createdAt", e."changes"
+       FROM "PartnerAuditEvent" e
+       WHERE e."restaurantId" = $1 AND e."eventType" = 'RESTAURANT_ONBOARDING_SUBMITTED'
+       ORDER BY e."createdAt" DESC
+       LIMIT 1`,
+      [restaurantId],
+    );
+    const row = result.rows[0] as { id: string; createdAt: Date | string; changes: unknown } | undefined;
+    if (!row) return null;
+    return {
+      id: row.id,
+      submittedAt: new Date(row.createdAt).toISOString(),
+      details: row.changes,
+    };
+  }
+
+  async recordOnboardingApplication(
+    actorUserId: string,
+    restaurantId: string,
+    application: Record<string, unknown>,
+  ) {
+    const client = await this.pool.connect();
+    try {
+      await client.query("BEGIN");
+      const restaurant = await client.query(
+        `SELECT "id" FROM "Restaurant" WHERE "id" = $1 FOR UPDATE`,
+        [restaurantId],
+      );
+      if (!restaurant.rows[0]) {
+        await client.query("ROLLBACK");
+        return false;
+      }
+      await this.insertAudit(
+        client,
+        restaurantId,
+        actorUserId,
+        "RESTAURANT_ONBOARDING_SUBMITTED",
+        "RestaurantOnboarding",
+        restaurantId,
+        application,
+      );
+      await client.query("COMMIT");
+      return true;
+    } catch (error) {
+      await client.query("ROLLBACK");
+      throw error;
+    } finally {
+      client.release();
+    }
+  }
+
 }
