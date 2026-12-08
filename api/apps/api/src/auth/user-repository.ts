@@ -132,7 +132,9 @@ export class UserRepository {
 
   async listDeliveryApplications() {
     const result = await this.pool.query(
-      `SELECT a.*, u."email" FROM "DeliveryPartnerApplication" a
+      `SELECT a.*, u."email", u."displayName" AS "accountName", u."phone" AS "accountPhone",
+              u."status" AS "accountStatus", u."createdAt" AS "accountCreatedAt"
+       FROM "DeliveryPartnerApplication" a
        JOIN "User" u ON u."id" = a."userId" ORDER BY a."submittedAt" DESC NULLS LAST`,
     );
     return result.rows;
