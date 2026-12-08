@@ -6,6 +6,7 @@ export interface DeliveryApplication {
   id: string; userId: string; fullName: string; phone: string; city: string; vehicleType: string;
   vehicleNumber: string; licenceNumber: string; emergencyContact: string; bankAccountName: string; bankAccountNumber: string; bankIfsc: string; bankName: string; approvalStatus: DeliveryApplicationStatus;
   submittedAt: string | null; rejectionReason: string | null; email?: string | null;
+  accountName?: string | null; accountPhone?: string | null; accountStatus?: string | null; accountCreatedAt?: string | null;
 }
 export interface DeliveryOnboardingState { user: { id: string; status: string; displayName: string | null; email: string | null }; application: DeliveryApplication | null }
 
