@@ -372,7 +372,22 @@ export function RestaurantProvider({ children }: { children: ReactNode }) {
     const next = createWorkspace(draft, "SUBMITTED");
     await persist(next);
     await syncRemote(next, true);
-  }, [persist, syncRemote]);
+    const stored = await AsyncStorage.getItem(`${DATA_KEY}:${user?.uid ?? ""}`);
+    const synced = stored ? normalizeWorkspace(JSON.parse(stored) as RestaurantWorkspace) : next;
+    if (!user || !synced.remoteRestaurantId) {
+      throw new Error("The restaurant account could not be linked to the partner service.");
+    }
+    const fileName = (value?: string) => value?.split(/[\\/]/).pop();
+    const token = await getIdToken();
+    await partnerApi.submitOnboarding(token, synced.remoteRestaurantId, {
+      ...draft,
+      restaurantPhotoName: fileName(draft.restaurantPhoto),
+      menuPhotoName: fileName(draft.menuPhoto),
+      fssaiDocumentName: fileName(draft.fssaiDocument),
+      panDocumentName: fileName(draft.panDocument),
+    });
+    setSyncMessage("Application submitted for admin review");
+  }, [getIdToken, persist, syncRemote, user]);
 
   const updateRestaurant = useCallback(async (updates: Partial<RestaurantWorkspace>) => {
     if (!restaurant) return;
