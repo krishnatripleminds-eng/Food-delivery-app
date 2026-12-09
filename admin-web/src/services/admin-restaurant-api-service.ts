@@ -31,6 +31,8 @@ export interface AdminRestaurantDetail {
     createdAt: string;
   } | null;
   onboardingApplication: {
+    id: string;
+    submittedBy: { id: string; name: string | null; email: string | null } | null;
     details: {
       ownerName: string;
       phone: string;
