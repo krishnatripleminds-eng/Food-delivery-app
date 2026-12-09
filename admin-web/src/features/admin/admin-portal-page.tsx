@@ -1159,7 +1159,9 @@ function ApprovalView({ initialQueue = "restaurant" }: { initialQueue?: "restaur
   const session = useAuthSession();
   const [applications, setApplications] = useState<PartnerRestaurant[]>([]);
   const [deliveryApplications, setDeliveryApplications] = useState<DeliveryApplication[]>([]);
-  const [selectedApplicationId, setSelectedApplicationId] = useState<string | null>(null);  const [selectedRestaurantDetail, setSelectedRestaurantDetail] = useState<AdminRestaurantDetail | null>(null);  const [selectedRestaurantDetailLoading, setSelectedRestaurantDetailLoading] = useState(false);
+  const [selectedApplicationId, setSelectedApplicationId] = useState<string | null>(null);
+  const [selectedApplicationDetail, setSelectedApplicationDetail] = useState<AdminRestaurantDetail | null>(null);
+  const [applicationDetailLoading, setApplicationDetailLoading] = useState(false);  const [selectedRestaurantDetail, setSelectedRestaurantDetail] = useState<AdminRestaurantDetail | null>(null);  const [selectedRestaurantDetailLoading, setSelectedRestaurantDetailLoading] = useState(false);
   const [selectedDeliveryApplicationId, setSelectedDeliveryApplicationId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [message, setMessage] = useState("");
@@ -1170,6 +1172,19 @@ function ApprovalView({ initialQueue = "restaurant" }: { initialQueue?: "restaur
 
   const selectedApplication =
     applications.find((item) => item.id === selectedApplicationId) ?? null;
+
+  const openApplication = async (restaurantId: string) => {
+    setSelectedApplicationId(restaurantId);
+    setSelectedApplicationDetail(null);
+    setApplicationDetailLoading(true);
+    try {
+      setSelectedApplicationDetail(await adminRestaurantApiService.detail(restaurantId));
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "The onboarding form could not be loaded.");
+    } finally {
+      setApplicationDetailLoading(false);
+    }
+  };
   useEffect(() => {
     if (!selectedApplicationId) return;
     const frame = window.requestAnimationFrame(() => {
@@ -1369,7 +1384,7 @@ function ApprovalView({ initialQueue = "restaurant" }: { initialQueue?: "restaur
                   <div className={styles.actionRow}>
                     <button
                       type="button"
-                      onClick={() => setSelectedApplicationId(application.id)}
+                      onClick={() => void openApplication(application.id)}
                     >
                       Review form
                     </button>
@@ -1377,7 +1392,7 @@ function ApprovalView({ initialQueue = "restaurant" }: { initialQueue?: "restaur
                       <button
                         type="button"
                         onClick={() => {
-                          setSelectedApplicationId(application.id);
+                          void openApplication(application.id);
                           void transition(application.id, "UNDER_REVIEW");
                         }}
                       >
@@ -1388,7 +1403,7 @@ function ApprovalView({ initialQueue = "restaurant" }: { initialQueue?: "restaur
                       <>
                         <button
                           type="button"
-                          onClick={() => setSelectedApplicationId(application.id)}
+                          onClick={() => void openApplication(application.id)}
                         >
                           Open review
                         </button>
@@ -1540,6 +1555,26 @@ function ApprovalView({ initialQueue = "restaurant" }: { initialQueue?: "restaur
                 <div><span>Last updated</span><strong>{new Date(selectedApplication.updatedAt).toLocaleString()}</strong></div>
                 <div><span>Publication</span><strong>{selectedApplication.publicationStatus.replaceAll("_", " ")}</strong></div>
               </div>
+            </section>
+            <section className={styles.applicationFormSection}>
+              <div className={styles.applicationFormSectionHead}><span>04</span><div><strong>Restaurant onboarding form</strong><small>Submitted by the restaurant account</small></div></div>
+              {applicationDetailLoading ? <p className={styles.note}>Loading the submitted onboarding form…</p> : selectedApplicationDetail?.onboardingApplication ? <div className={styles.applicationFormGrid}>
+                <div><span>Account name</span><strong>{selectedApplicationDetail.onboardingApplication.submittedBy?.name || selectedApplicationDetail.onboardingApplication.details.ownerName || "Not provided"}</strong></div>
+                <div><span>Login email</span><strong>{selectedApplicationDetail.onboardingApplication.submittedBy?.email || "Not available"}</strong></div>
+                <div><span>Owner / manager</span><strong>{selectedApplicationDetail.onboardingApplication.details.ownerName}</strong></div>
+                <div><span>Mobile number</span><strong>{selectedApplicationDetail.onboardingApplication.details.phone}</strong></div>
+                <div><span>City</span><strong>{selectedApplicationDetail.onboardingApplication.details.city}</strong></div>
+                <div><span>Cuisine</span><strong>{selectedApplicationDetail.onboardingApplication.details.cuisine}</strong></div>
+                <div><span>FSSAI number</span><strong>{selectedApplicationDetail.onboardingApplication.details.fssaiNumber}</strong></div>
+                <div><span>PAN number</span><strong>{selectedApplicationDetail.onboardingApplication.details.panNumber}</strong></div>
+                <div><span>GSTIN</span><strong>{selectedApplicationDetail.onboardingApplication.details.gstNumber || "Not provided"}</strong></div>
+                <div><span>Bank account</span><strong>{selectedApplicationDetail.onboardingApplication.details.bankAccount || "Not provided"}</strong></div>
+                <div><span>IFSC</span><strong>{selectedApplicationDetail.onboardingApplication.details.ifsc || "Not provided"}</strong></div>
+                <div className={styles.applicationFormWide}><span>Restaurant address</span><strong>{selectedApplicationDetail.onboardingApplication.details.address}</strong></div>
+                <div><span>FSSAI document</span><strong>{selectedApplicationDetail.onboardingApplication.details.fssaiDocumentName || "Not attached"}</strong></div>
+                <div><span>PAN document</span><strong>{selectedApplicationDetail.onboardingApplication.details.panDocumentName || "Not attached"}</strong></div>
+                <div><span>Submitted at</span><strong>{new Date(selectedApplicationDetail.onboardingApplication.submittedAt).toLocaleString()}</strong></div>
+              </div> : <p className={styles.note}>No onboarding form has been submitted for this restaurant yet.</p>}
             </section>
           </div>
           <button type="button" onClick={() => setSelectedApplicationId(null)}>
