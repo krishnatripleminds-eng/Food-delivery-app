@@ -10,13 +10,18 @@ import { UserRepository } from "./user-repository";
     {
       inject: [ConfigService],
       provide: FirebaseTokenService,
-      useFactory: (config: ConfigService) =>
-        new FirebaseTokenService({
+      useFactory: (config: ConfigService) => {
+        const enabled = config.get("ENABLE_FIREBASE_AUTH");
+        return new FirebaseTokenService({
           clientEmail: config.get("FIREBASE_CLIENT_EMAIL"),
-          enabled: config.get("ENABLE_FIREBASE_AUTH") === true,
+          // Render exposes environment values as strings. Accept both the
+          // validated boolean and the raw string so Firebase cannot silently
+          // disable itself when the service starts outside local config.
+          enabled: enabled === true || enabled === "true" || enabled === "1",
           privateKey: config.get("FIREBASE_PRIVATE_KEY"),
           projectId: config.get("FIREBASE_PROJECT_ID"),
-        }),
+        });
+      },
     },
     {
       inject: [ConfigService],
