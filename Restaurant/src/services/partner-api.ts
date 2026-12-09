@@ -94,6 +94,7 @@ async function request<T>(path: string, token: string, init?: RequestInit): Prom
 const json = (value: unknown): RequestInit => ({ method: "POST", body: JSON.stringify(value) });
 
 export const partnerApi = {
+  registerPartner: (token: string) => request<{ registered: true }>("/auth/partner/register", token, json({})),
   orders: (token: string) => request<PartnerOrder[]>("/partner/orders", token),
   deliveryLocation: (token: string, orderId: string) => request<PartnerDeliveryLocation>(`/partner/orders/${encodeURIComponent(orderId)}/delivery-location`, token),
   transitionOrder: (token: string, orderId: string, action: "accept" | "start-preparing" | "mark-ready") => request<PartnerOrder>(`/partner/orders/${encodeURIComponent(orderId)}/${action}`, token, json({})),
@@ -107,3 +108,4 @@ export const partnerApi = {
   createItem: (token: string, restaurantId: string, value: Record<string, unknown>) => request<PartnerMenuItem>(`/partner/restaurants/${encodeURIComponent(restaurantId)}/menu/items`, token, json(value)),
   updateItem: (token: string, itemId: string, value: Record<string, unknown>) => request<PartnerMenuItem>(`/partner/menu/items/${encodeURIComponent(itemId)}`, token, { method: "PATCH", body: JSON.stringify(value) }),
 };
+
