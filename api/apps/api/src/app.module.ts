@@ -16,6 +16,11 @@ import { UserModule } from "./users/user.module";
 
 @Module({
   imports: [
+    ConfigModule.forRoot({
+      cache: true,
+      isGlobal: true,
+      validate: validateEnvironment,
+    }),
     AddressModule,
     AdminPlatformModule,
     AuthModule,
@@ -26,11 +31,6 @@ import { UserModule } from "./users/user.module";
     ReviewModule,
     SupportModule,
     UserModule,
-    ConfigModule.forRoot({
-      cache: true,
-      isGlobal: true,
-      validate: validateEnvironment,
-    }),
   ],
   controllers: [HealthController],
   providers: [
