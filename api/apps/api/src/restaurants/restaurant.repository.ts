@@ -774,18 +774,30 @@ export class RestaurantRepository {
   }
   async latestOnboardingApplication(restaurantId: string) {
     const result = await this.pool.query(
-      `SELECT e."id", e."createdAt", e."changes"
+      `SELECT e."id", e."createdAt", e."changes",
+              u."id" AS "submittedById", u."displayName" AS "submittedByName", u."email" AS "submittedByEmail"
        FROM "PartnerAuditEvent" e
+       LEFT JOIN "User" u ON u."id" = e."actorUserId"
        WHERE e."restaurantId" = $1 AND e."eventType" = 'RESTAURANT_ONBOARDING_SUBMITTED'
        ORDER BY e."createdAt" DESC
        LIMIT 1`,
       [restaurantId],
     );
-    const row = result.rows[0] as { id: string; createdAt: Date | string; changes: unknown } | undefined;
+    const row = result.rows[0] as {
+      id: string;
+      createdAt: Date | string;
+      changes: unknown;
+      submittedById: string | null;
+      submittedByName: string | null;
+      submittedByEmail: string | null;
+    } | undefined;
     if (!row) return null;
     return {
       id: row.id,
       submittedAt: new Date(row.createdAt).toISOString(),
+      submittedBy: row.submittedById
+        ? { id: row.submittedById, name: row.submittedByName, email: row.submittedByEmail }
+        : null,
       details: row.changes,
     };
   }
