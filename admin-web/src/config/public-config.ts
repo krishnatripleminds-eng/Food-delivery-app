@@ -1,4 +1,7 @@
-const DEFAULT_API_BASE_URL = "http://localhost:4000/api/v1";
+// The admin portal must read the same shared production database as the
+// Restaurant app. Keep the local override for development, but default the
+// deployed portal to the production Render API used by partner onboarding.
+const DEFAULT_API_BASE_URL = "https://mealora-restaurant-api.onrender.com/api/v1";
 
 function optional(value: string | undefined): string | undefined {
   const trimmed = value?.trim();
