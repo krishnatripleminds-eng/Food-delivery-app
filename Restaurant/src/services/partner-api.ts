@@ -1,4 +1,8 @@
-export const API_BASE_URL = process.env.EXPO_PUBLIC_API_BASE_URL ?? "http://10.0.2.2:4000/api/v1";
+// Keep release builds connected even when an EAS environment variable was not
+// attached to the build profile. Local development can still override this
+// with EXPO_PUBLIC_API_BASE_URL.
+export const API_BASE_URL =
+  process.env.EXPO_PUBLIC_API_BASE_URL ?? "https://mealora-restaurant-api.onrender.com/api/v1";
 
 export type PartnerRestaurant = {
   id: string;
