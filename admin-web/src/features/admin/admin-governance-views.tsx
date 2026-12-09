@@ -16,10 +16,19 @@ export function AdminCustomerAccounts() {
   const [detailLoadingId, setDetailLoadingId] = useState<string | null>(null);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
   const load = useCallback(async () => {
     setError("");
-    try { const result = await adminGovernanceApiService.customers({ page, status, search }); setRecords(result.records); setTotal(result.total); }
+    setLoading(true);
+    try {
+      const result = await adminGovernanceApiService.customers({ page, status, search });
+      setRecords(result.records);
+      setTotal(result.total);
+      setLastUpdated(new Date());
+    }
     catch (cause) { setError(cause instanceof Error ? cause.message : "Customer records could not be loaded."); }
+    finally { setLoading(false); }
   }, [page, status, search]);
   useEffect(() => { void load(); }, [load]);
 
@@ -48,16 +57,21 @@ export function AdminCustomerAccounts() {
       <label>Find customer<input value={search} onChange={(event) => { setPage(1); setSearch(event.target.value); }} placeholder="Name or account email" /></label>
       <label>Account state<select value={status} onChange={(event) => { setPage(1); setStatus(event.target.value); }}><option value="">All states</option><option>ACTIVE</option><option>SUSPENDED</option><option>DISABLED</option><option>PENDING</option></select></label>
       <label className={styles.reason}>Reason for access change<input value={reason} onChange={(event) => setReason(event.target.value)} minLength={5} maxLength={240} placeholder="Required and saved to the audit log" /></label>
-      <button type="button" onClick={() => void load()}>Refresh</button>
+      <button className={styles.refreshButton} type="button" onClick={() => void load()} disabled={loading} aria-busy={loading}>
+        {loading ? "Refreshing…" : "Refresh accounts"}
+      </button>
+      <span className={styles.refreshMeta} aria-live="polite">
+        {loading ? "Syncing latest records" : lastUpdated ? `Updated ${lastUpdated.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}` : "Ready to sync"}
+      </span>
     </section>
     {error ? <p className={styles.error} role="alert">{error}</p> : null}{notice ? <p className={styles.notice} role="status">{notice}</p> : null}
     <div className={styles.tableCard}>
-      <header><div><span>CUSTOMER ACCESS</span><h2>Accounts <small>{total}</small></h2></div><p>Contact details are masked. Active orders prevent suspension.</p></header>
+      <header><div><span>Customer access</span><h2>Accounts <small>{total}</small></h2></div><p>Contact details are masked. Active orders prevent suspension.</p></header>
       <div className={styles.scroll}><table><thead><tr><th>Customer</th><th>Created</th><th>Orders</th><th>Active order</th><th>Status</th><th>Actions</th></tr></thead><tbody>
         {records.map((account) => <tr key={account.id}><td><strong>{account.displayName || "Mealora customer"}</strong><small>{account.email || "Email unavailable"}</small></td><td>{new Date(account.createdAt).toLocaleDateString()}</td><td>{account.orderCount}</td><td>{account.hasActiveOrder ? <span className={styles.hold}>In progress</span> : "None"}</td><td><span className={styles.state}>{account.status}</span></td><td className={styles.customerActions}><button type="button" className={styles.viewDetails} aria-label={`View ${account.displayName || "customer"} details`} onClick={() => void openDetails(account)}>{detailLoadingId === account.id ? "Loading…" : "View details"}</button><button type="button" className={account.status === "SUSPENDED" ? styles.restore : styles.suspend} disabled={busyId === account.id || (account.status === "ACTIVE" && account.hasActiveOrder) || !["ACTIVE", "SUSPENDED"].includes(account.status)} onClick={() => void changeStatus(account)}>{busyId === account.id ? "Saving…" : account.status === "SUSPENDED" ? "Restore" : "Suspend"}</button></td></tr>)}
       </tbody></table></div>
       {detail ? <section className={styles.customerDetail} aria-label={`Customer details for ${detail.customer.displayName || "customer"}`}>
-        <header className={styles.customerDetailHeader}><div><span>CUSTOMER PROFILE</span><h3>{detail.customer.displayName || "Mealora customer"}</h3><p>Joined {new Date(detail.customer.createdAt).toLocaleDateString()} · Updated {new Date(detail.customer.updatedAt).toLocaleDateString()}</p></div><button type="button" onClick={() => setDetail(null)}>Close details</button></header>
+        <header className={styles.customerDetailHeader}><div><span>Customer profile</span><h3>{detail.customer.displayName || "Mealora customer"}</h3><p>Joined {new Date(detail.customer.createdAt).toLocaleDateString()} · Updated {new Date(detail.customer.updatedAt).toLocaleDateString()}</p></div><button type="button" onClick={() => setDetail(null)}>Close details</button></header>
         <div className={styles.customerFacts}>
           <div><span>Email</span><strong>{detail.customer.email || "Not provided"}</strong></div>
           <div><span>Mobile</span><strong>{detail.customer.phone || "Not provided"}</strong></div>
