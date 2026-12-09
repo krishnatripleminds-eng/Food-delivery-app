@@ -128,33 +128,3 @@ export const adminRestaurantApiService = {
       body: JSON.stringify({ approvalStatus }),
     }),
 };
-
-
-export interface AdminRestaurantDetail {
-  account: {
-    email: string | null;
-    status: string;
-    createdAt: string;
-  } | null;
-  onboardingApplication: {
-    id: string;
-    submittedAt: string;
-    details: {
-      restaurantName: string;
-      ownerName: string;
-      phone: string;
-      city: string;
-      address: string;
-      cuisine: string;
-      fssaiNumber: string;
-      panNumber: string;
-      gstNumber?: string;
-      bankAccount?: string;
-      ifsc?: string;
-      restaurantPhotoName?: string;
-      menuPhotoName?: string;
-      fssaiDocumentName?: string;
-      panDocumentName?: string;
-    };
-  } | null;
-}

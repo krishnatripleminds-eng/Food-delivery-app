@@ -1102,7 +1102,15 @@ function RestaurantManagementView() {
       setSelectedDetail(await adminRestaurantApiService.detail(change.restaurantId));
     } catch {
       const restaurant = restaurants.find((item) => item.id === change.restaurantId);
-      if (restaurant) setSelectedDetail({ restaurant, locations: [], menu: { categories: [] } });
+      if (restaurant) {
+        setSelectedDetail({
+          restaurant,
+          account: null,
+          onboardingApplication: null,
+          locations: [],
+          menu: { categories: [] },
+        });
+      }
     } finally {
       setDetailLoading(false);
     }
