@@ -273,6 +273,9 @@ export function RestaurantProvider({ children }: { children: ReactNode }) {
     setSyncMessage("");
     try {
       const token = await getIdToken();
+      // A Firebase account starts as a customer in the API. Register it as a
+      // restaurant partner before calling partner-scoped endpoints.
+      await partnerApi.registerPartner(token);
       const owned = await partnerApi.restaurants(token);
       let remote: PartnerRestaurant | undefined = base.remoteRestaurantId
         ? owned.find((candidate) => candidate.id === base.remoteRestaurantId)
@@ -495,3 +498,4 @@ export function useRestaurant() {
   if (!value) throw new Error("useRestaurant must be used inside RestaurantProvider");
   return value;
 }
+
