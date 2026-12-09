@@ -100,6 +100,7 @@ export const partnerApi = {
   restaurants: (token: string) => request<PartnerRestaurant[]>("/partner/restaurants", token),
   createRestaurant: (token: string, value: { displayName: string; description?: string; slug: string }) => request<PartnerRestaurant>("/partner/restaurants", token, json({ businessType: "RESTAURANT", ...value })),
   submitRestaurant: (token: string, restaurantId: string) => request<PartnerRestaurant>(`/partner/restaurants/${encodeURIComponent(restaurantId)}/submit`, token, json({})),
+  submitOnboarding: (token: string, restaurantId: string, value: Record<string, unknown>) => request<{ submitted: true }>(`/partner/restaurants/${encodeURIComponent(restaurantId)}/onboarding`, token, json(value)),
   updateRestaurant: (token: string, restaurantId: string, value: Record<string, unknown>) => request<PartnerRestaurant>(`/partner/restaurants/${encodeURIComponent(restaurantId)}`, token, { method: "PATCH", body: JSON.stringify(value) }),
   menu: (token: string, restaurantId: string) => request<PartnerMenu>(`/partner/restaurants/${encodeURIComponent(restaurantId)}/menu`, token),
   createCategory: (token: string, restaurantId: string, value: { name: string; description?: string; displayOrder?: number }) => request<PartnerMenuCategory>(`/partner/restaurants/${encodeURIComponent(restaurantId)}/menu/categories`, token, json(value)),
