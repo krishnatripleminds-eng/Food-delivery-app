@@ -43,6 +43,7 @@ export class AdminRestaurantService {
     const onboardingApplication = await this.restaurants.latestOnboardingApplication(restaurantId);
     return {
       restaurant: toPartnerRestaurant(detail.restaurant),
+            account: detail.account,
       locations: detail.locations,
       onboardingApplication,
       menu: {
