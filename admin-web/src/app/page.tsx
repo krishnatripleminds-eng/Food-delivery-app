@@ -10,6 +10,5 @@ export default async function HomePage() {
     host.includes("-admin.");
 
   if (isAdminHost) redirect("/login?role=admin");
-
   return <LandingPage />;
 }

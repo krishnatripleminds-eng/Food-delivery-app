@@ -17,4 +17,8 @@ android/.cxx/
 !assets/*.jpg
 !assets/*.jpeg
 !assets/*.webp
+!Restaurant/assets/*.png
+!Restaurant/assets/*.jpg
+!Restaurant/assets/*.jpeg
+!Restaurant/assets/*.webp
 !android/app/src/main/res/**/*.png
