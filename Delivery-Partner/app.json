@@ -6,7 +6,8 @@
     "runtimeVersion": "1.0.0",
     "updates": {
       "url": "https://u.expo.dev/62a3460d-681b-45eb-b762-760b03296790",
-      "checkAutomatically": "NEVER"
+      "checkAutomatically": "ON_LOAD",
+      "fallbackToCacheTimeout": 0
     },
     "orientation": "portrait",
     "userInterfaceStyle": "light",
@@ -20,6 +21,7 @@
     },
     "android": {
       "package": "com.mealora.delivery",
+      "versionCode": 2,
       "permissions": [
         "ACCESS_COARSE_LOCATION",
         "ACCESS_FINE_LOCATION"
